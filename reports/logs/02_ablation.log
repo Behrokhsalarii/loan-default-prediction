@@ -1,0 +1,55 @@
+15:40:10 | INFO    | loan_default.data | Loaded data/raw/Loan_Default.csv | shape=(148670, 34) | SHA-256 verified | prevalence 0.2464
+15:40:10 | INFO    | loan_default.data | Repair log: 4 rules, 77268 row-level changes
+15:40:10 | INFO    | loan_default.data | cohort all_rows               n= 148670  defaults= 36639  prevalence=0.2464
+15:40:10 | INFO    | loan_default.data | cohort complete_application   n= 133372  defaults= 21342  prevalence=0.1600
+15:40:11 | INFO    | loan_default.data | cohort complete_case          n= 120173  defaults= 19303  prevalence=0.1606
+15:40:11 | INFO    | loan_default.data | cohort equi_only              n=  15298  defaults= 15297  prevalence=0.9999
+15:40:11 | INFO    | ablation | START ablation ladder
+15:40:11 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:40:13 | INFO    | ablation | ladder complete_application L0_all_fields          ROC-AUC=1.0000 PR-AUC=1.0000 (contaminated)
+15:40:13 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:40:16 | INFO    | ablation | ladder complete_application L1_minus_spread        ROC-AUC=0.9992 PR-AUC=0.9941 (contaminated)
+15:40:16 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:40:19 | INFO    | ablation | ladder complete_application L2_minus_pricing_trio  ROC-AUC=0.8255 PR-AUC=0.6229 (contaminated)
+15:40:19 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:40:22 | INFO    | ablation | ladder complete_application L3_minus_segment_and_spikes ROC-AUC=0.7606 PR-AUC=0.4788 (clean)
+15:40:22 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:40:25 | INFO    | ablation | ladder complete_application L4_primary             ROC-AUC=0.8246 PR-AUC=0.6215 (clean)
+15:40:25 | INFO    | loan_default.protocol | Split: train=89202 (0.2464) | validation=29734 (0.2465) | test=29734 (0.2465) | seed=1729
+15:40:28 | INFO    | ablation | ladder all_rows         L0_all_fields          ROC-AUC=1.0000 PR-AUC=1.0000 (contaminated)
+15:40:28 | INFO    | loan_default.protocol | Split: train=89202 (0.2464) | validation=29734 (0.2465) | test=29734 (0.2465) | seed=1729
+15:40:31 | INFO    | ablation | ladder all_rows         L1_minus_spread        ROC-AUC=0.9996 PR-AUC=0.9984 (contaminated)
+15:40:31 | INFO    | loan_default.protocol | Split: train=89202 (0.2464) | validation=29734 (0.2465) | test=29734 (0.2465) | seed=1729
+15:40:34 | INFO    | ablation | ladder all_rows         L2_minus_pricing_trio  ROC-AUC=0.8996 PR-AUC=0.8478 (contaminated)
+15:40:34 | INFO    | loan_default.protocol | Split: train=89202 (0.2464) | validation=29734 (0.2465) | test=29734 (0.2465) | seed=1729
+15:40:37 | INFO    | ablation | ladder all_rows         L3_minus_segment_and_spikes ROC-AUC=0.7839 PR-AUC=0.6194 (clean)
+15:40:37 | INFO    | loan_default.protocol | Split: train=89202 (0.2464) | validation=29734 (0.2465) | test=29734 (0.2465) | seed=1729
+15:40:40 | INFO    | ablation | ladder all_rows         L4_primary             ROC-AUC=0.8994 PR-AUC=0.8470 (clean)
+15:40:40 | INFO    | ablation | DONE  ablation ladder (29.6s)
+15:40:40 | INFO    | ablation | START cohort sensitivity
+15:40:40 | INFO    | loan_default.protocol | Split: train=89202 (0.2464) | validation=29734 (0.2465) | test=29734 (0.2465) | seed=1729
+15:40:43 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:40:46 | INFO    | loan_default.protocol | Split: train=72103 (0.1606) | validation=24035 (0.1606) | test=24035 (0.1606) | seed=1729
+15:40:48 | WARNING | ablation | Cohort equi_only cannot be split/scored: The least populated class in y has only 1 member, which is too few. The minimum number of groups for any class cannot be less than 2.
+15:40:48 | INFO    | loan_default.protocol | Split: train=67338 (0.0018) | validation=22446 (0.0018) | test=22447 (0.0018) | seed=1729
+15:40:50 | INFO    | ablation | DONE  cohort sensitivity (9.7s)
+15:40:50 | INFO    | ablation | START preprocessing placement
+15:40:50 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:40:56 | INFO    | ablation | DONE  preprocessing placement (6.0s)
+15:40:56 | INFO    | ablation | START engineered feature adjudication
+15:40:56 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:40:59 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:41:01 | INFO    | ablation | + credit_score_band (fixed bins)       ROC-AUC=0.8241 (delta -0.0005)
+15:41:01 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:41:04 | INFO    | ablation | + loan_to_income ratio                 ROC-AUC=0.8281 (delta +0.0035)
+15:41:04 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:41:07 | INFO    | ablation | + property_value                       ROC-AUC=0.8236 (delta -0.0010)
+15:41:07 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:41:09 | INFO    | ablation | + credit_type (bureau source)          ROC-AUC=0.8244 (delta -0.0002)
+15:41:10 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:41:12 | INFO    | ablation | + Gender + age (protected attributes)  ROC-AUC=0.8245 (delta -0.0001)
+15:41:12 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:41:15 | INFO    | ablation | primary, income==0 left unrepaired     ROC-AUC=0.8246 (delta +0.0000)
+15:41:15 | INFO    | ablation | DONE  engineered feature adjudication (19.1s)
+15:41:16 | INFO    | ablation | Ladder verdict: max ROC-AUC clean=0.8994, contaminated=1.0000
+15:41:17 | INFO    | ablation | Wrote /home/user/loan-default-prediction/results/02_ablation.json

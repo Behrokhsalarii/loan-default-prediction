@@ -1,0 +1,18 @@
+15:40:01 | INFO    | loan_default.data | Loaded data/raw/Loan_Default.csv | shape=(148670, 34) | SHA-256 verified | prevalence 0.2464
+15:40:01 | INFO    | audit | Data contract: 148670 rows x 34 columns
+15:40:01 | INFO    | audit | START raw missingness audit
+15:40:02 | INFO    | audit | DONE  raw missingness audit (0.7s)
+15:40:02 | INFO    | audit | START repairs
+15:40:02 | INFO    | loan_default.data | Repair log: 4 rules, 77268 row-level changes
+15:40:02 | INFO    | audit | DONE  repairs (0.1s)
+15:40:02 | INFO    | audit | START cohorts
+15:40:02 | INFO    | loan_default.data | cohort all_rows               n= 148670  defaults= 36639  prevalence=0.2464
+15:40:02 | INFO    | loan_default.data | cohort complete_application   n= 133372  defaults= 21342  prevalence=0.1600
+15:40:02 | INFO    | loan_default.data | cohort complete_case          n= 120173  defaults= 19303  prevalence=0.1606
+15:40:02 | INFO    | loan_default.data | cohort equi_only              n=  15298  defaults= 15297  prevalence=0.9999
+15:40:02 | INFO    | audit | DONE  cohorts (0.5s)
+15:40:02 | INFO    | audit | START primary-cohort missingness audit
+15:40:05 | INFO    | audit | DONE  primary-cohort missingness audit (2.2s)
+15:40:05 | INFO    | audit | Wrote /home/user/loan-default-prediction/reports/tables/admissibility_matrix.md
+15:40:07 | INFO    | audit | Wrote /home/user/loan-default-prediction/results/01_audit.json
+15:40:07 | INFO    | audit | Leakage verdict: Missingness in the pricing fields is outcome-dependent: 'missing => default' is 100.00% accurate for Interest_rate_spread on the full file. The pricing trio is quarantined for task A; within the primary cohort, no admissible field carries a single-field missingness rule materially better than the majority baseline, so the remaining missingness can be handled with train-fitted imputation.

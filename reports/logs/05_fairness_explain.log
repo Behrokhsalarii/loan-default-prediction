@@ -1,0 +1,35 @@
+15:47:00 | INFO    | loan_default.data | Loaded data/raw/Loan_Default.csv | shape=(148670, 34) | SHA-256 verified | prevalence 0.2464
+15:47:00 | INFO    | loan_default.data | Repair log: 4 rules, 77268 row-level changes
+15:47:00 | INFO    | loan_default.data | cohort all_rows               n= 148670  defaults= 36639  prevalence=0.2464
+15:47:00 | INFO    | loan_default.data | cohort complete_application   n= 133372  defaults= 21342  prevalence=0.1600
+15:47:00 | INFO    | loan_default.data | cohort complete_case          n= 120173  defaults= 19303  prevalence=0.1606
+15:47:00 | INFO    | loan_default.data | cohort equi_only              n=  15298  defaults= 15297  prevalence=0.9999
+15:47:00 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:47:01 | INFO    | fairness_explain | START fairness audit on test
+15:47:01 | INFO    | loan_default.fairness | Fairness audit computed for Gender (4 groups)
+15:47:01 | INFO    | loan_default.fairness | Fairness audit computed for age (7 groups)
+15:47:01 | INFO    | fairness_explain | DONE  fairness audit on test (0.1s)
+15:47:01 | INFO    | fairness_explain | Fairness recomputation vs step 04 max |flag-rate delta| = 0.00e+00
+15:47:01 | INFO    | fairness_explain | START proxy review
+15:47:04 | INFO    | loan_default.fairness | Proxy review Gender == 'Female' -> AUC 0.8132
+15:47:06 | INFO    | loan_default.fairness | Proxy review age in ('<25','25-34') -> AUC 0.7863
+15:47:09 | INFO    | loan_default.fairness | Proxy review Gender == 'Sex Not Available' -> AUC 0.9326
+15:47:11 | INFO    | loan_default.fairness | Proxy review age in ('65-74','>74') -> AUC 0.7864
+15:47:11 | INFO    | fairness_explain | DONE  proxy review (9.9s)
+15:47:11 | INFO    | fairness_explain | START include-vs-exclude
+15:47:14 | INFO    | loan_default.fairness | Fairness audit computed for Gender (4 groups)
+15:47:14 | INFO    | loan_default.fairness | Fairness audit computed for age (7 groups)
+15:47:14 | INFO    | fairness_explain | excluded (deployed policy)   ROC-AUC=0.8233 PR-AUC=0.6197
+15:47:20 | INFO    | loan_default.fairness | Fairness audit computed for Gender (4 groups)
+15:47:20 | INFO    | loan_default.fairness | Fairness audit computed for age (7 groups)
+15:47:20 | INFO    | fairness_explain | included (sensitivity only)  ROC-AUC=0.8247 PR-AUC=0.6205
+15:47:20 | INFO    | fairness_explain | DONE  include-vs-exclude (9.1s)
+15:47:20 | INFO    | fairness_explain | START permutation importance (two seeds)
+15:47:37 | INFO    | fairness_explain | DONE  permutation importance (two seeds) (17.1s)
+15:47:37 | INFO    | fairness_explain | START SHAP
+mkdir -p failed for path /home/user/.config/matplotlib: [Errno 20] Not a directory: '/home/user/.config/matplotlib'
+Matplotlib created a temporary cache directory at /tmp/matplotlib-etfau7gy because there was an issue with the default path (/home/user/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+15:47:40 | INFO    | fairness_explain | DONE  SHAP (2.4s)
+15:47:41 | INFO    | fairness_explain | Top features (permutation, validation ROC-AUC drop): LTV, income, dtir1, loan_amount, loan_purpose, submission_of_application, Neg_ammortization, loan_type
+15:47:41 | INFO    | fairness_explain | Gender FPR gap: {'metric': 'fpr', 'min_group': 'Joint', 'min_value': 0.09804798092683653, 'max_group': 'Sex Not Available', 'max_value': 0.2720861172976986, 'gap': 0.17403813637086207, 'ratio': 2.775030293594005}
+15:47:41 | INFO    | fairness_explain | Wrote /home/user/loan-default-prediction/results/05_fairness_explain.json

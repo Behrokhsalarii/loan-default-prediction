@@ -1,0 +1,78 @@
+15:41:19 | INFO    | loan_default.data | Loaded data/raw/Loan_Default.csv | shape=(148670, 34) | SHA-256 verified | prevalence 0.2464
+15:41:19 | INFO    | loan_default.data | Repair log: 4 rules, 77268 row-level changes
+15:41:19 | INFO    | loan_default.data | cohort all_rows               n= 148670  defaults= 36639  prevalence=0.2464
+15:41:19 | INFO    | loan_default.data | cohort complete_application   n= 133372  defaults= 21342  prevalence=0.1600
+15:41:20 | INFO    | loan_default.data | cohort complete_case          n= 120173  defaults= 19303  prevalence=0.1606
+15:41:20 | INFO    | loan_default.data | cohort equi_only              n=  15298  defaults= 15297  prevalence=0.9999
+15:41:20 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:41:20 | INFO    | train | Training cohort: n=133372, prevalence=0.1600, features=24
+15:41:20 | INFO    | train | START E7 imbalance experiment
+15:41:20 | INFO    | train | START imbalance logistic_regression/none
+15:41:22 | INFO    | train | DONE  imbalance logistic_regression/none (2.5s)
+15:41:23 | INFO    | train | imbalance logistic_regression  none         val PR-AUC=0.3859 Brier(raw)=0.1189 Brier(cal)=0.1189
+15:41:23 | INFO    | train | START imbalance logistic_regression/class_weight
+15:41:25 | INFO    | train | DONE  imbalance logistic_regression/class_weight (2.2s)
+15:41:26 | INFO    | train | imbalance logistic_regression  class_weight val PR-AUC=0.3804 Brier(raw)=0.2102 Brier(cal)=0.1193
+15:41:26 | INFO    | train | START imbalance logistic_regression/smote
+15:41:32 | INFO    | train | DONE  imbalance logistic_regression/smote (5.6s)
+15:41:33 | INFO    | train | imbalance logistic_regression  smote        val PR-AUC=0.3786 Brier(raw)=0.2125 Brier(cal)=0.1196
+15:41:33 | INFO    | train | START imbalance lightgbm/none
+15:41:35 | INFO    | train | DONE  imbalance lightgbm/none (2.1s)
+15:41:36 | INFO    | train | imbalance lightgbm             none         val PR-AUC=0.6215 Brier(raw)=0.0920 Brier(cal)=0.0920
+15:41:36 | INFO    | train | START imbalance lightgbm/class_weight
+15:41:38 | INFO    | train | DONE  imbalance lightgbm/class_weight (2.2s)
+15:41:39 | INFO    | train | imbalance lightgbm             class_weight val PR-AUC=0.6077 Brier(raw)=0.1535 Brier(cal)=0.0937
+15:41:39 | INFO    | train | START imbalance lightgbm/smote
+15:41:45 | INFO    | train | DONE  imbalance lightgbm/smote (5.7s)
+15:41:46 | INFO    | train | imbalance lightgbm             smote        val PR-AUC=0.6195 Brier(raw)=0.0923 Brier(cal)=0.0922
+15:41:46 | INFO    | train | DONE  E7 imbalance experiment (26.4s)
+15:41:46 | INFO    | train | Imbalance policy used for the model comparison: none
+15:41:46 | INFO    | train | START E8 model comparison
+15:41:57 | INFO    | train | START tuning logistic_regression
+15:42:17 | INFO    | train | DONE  tuning logistic_regression (19.7s)
+15:42:17 | INFO    | train |     clf__C=1.0                                     mean=0.38366 +/- 0.00405
+15:42:17 | INFO    | train |     clf__C=0.2                                     mean=0.38343 +/- 0.00397
+15:42:17 | INFO    | train |     clf__C=0.05                                    mean=0.38281 +/- 0.00414
+15:42:17 | INFO    | train | START final fit logistic_regression
+15:42:19 | INFO    | train | DONE  final fit logistic_regression (2.5s)
+15:42:36 | INFO    | train | START tuning random_forest
+15:43:51 | INFO    | train | DONE  tuning random_forest (75.2s)
+15:43:51 | INFO    | train |     clf__max_depth=None                            mean=0.56932 +/- 0.00328
+15:43:51 | INFO    | train |     clf__max_depth=16                              mean=0.56280 +/- 0.00383
+15:43:51 | INFO    | train |     clf__max_depth=8                               mean=0.52273 +/- 0.00288
+15:43:51 | INFO    | train | START final fit random_forest
+15:44:04 | INFO    | train | DONE  final fit random_forest (12.8s)
+15:44:20 | INFO    | train | START tuning xgboost
+15:44:48 | INFO    | train | DONE  tuning xgboost (27.6s)
+15:44:48 | INFO    | train |     clf__learning_rate=0.08, clf__max_depth=5      mean=0.61636 +/- 0.00163
+15:44:48 | INFO    | train |     clf__learning_rate=0.03, clf__max_depth=5      mean=0.61295 +/- 0.00119
+15:44:48 | INFO    | train |     clf__learning_rate=0.08, clf__max_depth=3      mean=0.60131 +/- 0.00267
+15:44:48 | INFO    | train |     clf__learning_rate=0.03, clf__max_depth=3      mean=0.58327 +/- 0.00321
+15:44:48 | INFO    | train | START final fit xgboost
+15:44:50 | INFO    | train | DONE  final fit xgboost (2.7s)
+15:45:05 | INFO    | train | START tuning lightgbm
+15:45:32 | INFO    | train | DONE  tuning lightgbm (27.1s)
+15:45:32 | INFO    | train |     clf__learning_rate=0.03, clf__num_leaves=31    mean=0.61644 +/- 0.00265
+15:45:32 | INFO    | train |     clf__learning_rate=0.08, clf__num_leaves=15    mean=0.61424 +/- 0.00167
+15:45:32 | INFO    | train |     clf__learning_rate=0.08, clf__num_leaves=31    mean=0.61376 +/- 0.00082
+15:45:32 | INFO    | train |     clf__learning_rate=0.03, clf__num_leaves=15    mean=0.61030 +/- 0.00288
+15:45:32 | INFO    | train | START final fit lightgbm
+15:45:35 | INFO    | train | DONE  final fit lightgbm (2.3s)
+15:45:52 | INFO    | train | DONE  E8 model comparison (245.3s)
+15:45:52 | INFO    | train | Selected model: xgboost {'clf__learning_rate': 0.08, 'clf__max_depth': 5}
+15:45:52 | INFO    | train | 2 family/families are within one bootstrap standard error (0.0062) of the best validation PR-AUC (0.6197). The simplest tied family was selected: xgboost (complexity rank 2, PR-AUC 0.6197).
+15:45:52 | INFO    | train | DeLong xgboost vs logistic_regression: dAUC=+0.1037 (p=0, SE=0.0011) -> materially better than the comparator (delta AUC beyond 0.005)
+15:45:52 | INFO    | train | DeLong xgboost vs random_forest: dAUC=+0.0088 (p=0, SE=0.0001) -> materially better than the comparator (delta AUC beyond 0.005)
+15:45:52 | INFO    | train | DeLong xgboost vs lightgbm: dAUC=-0.0004 (p=1.42e-10, SE=0.0001) -> statistically detectable but operationally immaterial (abs(delta AUC) < 0.005)
+15:45:52 | INFO    | train | START E9 calibration study
+15:45:52 | INFO    | train | DONE  E9 calibration study (0.8s)
+15:45:52 | INFO    | train | Calibration method: none
+15:45:52 | INFO    | train | START E10 threshold/cost study
+15:45:56 | INFO    | train | DONE  E10 threshold/cost study (4.0s)
+15:45:56 | INFO    | train | Frozen threshold: 0.1640 (ratio 5:1) -> recall 0.679, flag rate 0.266
+15:45:56 | INFO    | train | START seed stability
+15:46:14 | INFO    | train | DONE  seed stability (17.7s)
+15:46:14 | INFO    | train | Seed stability: PR-AUC 0.6210 +/- 0.0011
+15:46:16 | INFO    | loan_default.artifacts | Saved scoring artifact to /home/user/loan-default-prediction/artifacts/loan_default_scorer_v1.joblib (0.4 MB)
+15:46:16 | INFO    | train | Artifact round-trip max |delta| on validation: 0.000e+00
+15:46:34 | INFO    | train | Wrote /home/user/loan-default-prediction/results/03_train.json and /home/user/loan-default-prediction/artifacts/loan_default_scorer_v1.joblib

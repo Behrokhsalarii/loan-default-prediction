@@ -1,0 +1,1276 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-29T15:47:44Z",
+  "package_version": "1.0.0",
+  "project": {
+    "name": "loan-default-prediction",
+    "title": "Mortgage Loan Default — Application Scoring at the Credit Decision (Task A)",
+    "task": "A",
+    "task_definition": {
+      "task_id": "A",
+      "task_name": "Application scoring at the point of credit decision (pre-decision)",
+      "decision_supported": "Rank mortgage applications by predicted probability of default so that a manual underwriting queue can be prioritised / an application can be referred for review or declined. The score is one input to a human decision, never an automated approval or rejection.",
+      "prediction_timestamp_T0": "The moment the credit decision is taken, before any price, spread or upfront charge is quoted to the applicant.",
+      "target_event": "Status == 1 (the loan associated with the application defaulted / was charged off)",
+      "outcome_horizon": "Not identifiable in this file. The supplied snapshot is a single vintage (year == 2019 for all 148,670 rows) with no observation-window or last-payment-date column, so the horizon between T0 and the recorded outcome is undocumented. It is recorded as a limitation and prevents any survival/hazard modelling or drift claim.",
+      "eligible_population": "One row per mortgage application in the 2019 snapshot that carries a defined Status and belongs to a complete-application segment (credit_type != 'EQUI').",
+      "exclusions": {
+        "EQUI_incomplete_applications": "credit_type == 'EQUI' (15,298 rows, 10.29% of the file, default rate 99.99%) is excluded from the primary cohort and reported separately as a completeness segment. Within EQUI, property_value and LTV are ~98.7% missing, dtir1 ~100.0% missing and every default lacks Interest_rate_spread; the near-100% default rate is an application-completeness artifact, not credit risk. Pooling it would make 'credit_type' a label proxy.",
+        "duplicate_rows": "0 exact duplicate rows and 0 duplicate IDs in the source file."
+      },
+      "incomplete_application_policy": "Excluded from the primary cohort (never silently imputed) and modelled/reported as its own segment in the cohort sensitivity table. A future production system should route such applications to a separate completeness/verification workflow.",
+      "unit_of_analysis": "one application (ID is unique: 148,670 distinct IDs for 148,670 rows)",
+      "intended_use": "Internal credit-risk analytics: ranking, capacity planning of a manual review queue, policy simulation and model-risk review on this 2019 vintage.",
+      "prohibited_uses": "Automated adverse action without human review and without an adverse-action reason-code procedure; any production or pricing use before external/temporal validation on multi-vintage funded-loan data; any causal or policy-effect claim."
+    }
+  },
+  "intended_use": {
+    "use": "Internal credit-risk analytics: ranking, capacity planning of a manual review queue, policy simulation and model-risk review on this 2019 vintage.",
+    "prohibited": "Automated adverse action without human review and without an adverse-action reason-code procedure; any production or pricing use before external/temporal validation on multi-vintage funded-loan data; any causal or policy-effect claim.",
+    "human_in_the_loop": "The score prioritises a manual underwriting/review queue. It must not approve or decline an application without human review and an adverse-action reason-code procedure."
+  },
+  "data": {
+    "source": "data/raw/Loan_Default.csv",
+    "sha256": "830ca26397cdacb3b6da260c26099cb3bbc51415ec6113ca6b4792f8eb985660",
+    "licence_note": "Kaggle 'Loan Default' dataset (yasserh/loan-default-dataset), redistributed here under the dataset's CC0 1.0 public-domain dedication as stated on the Kaggle page. The CC0 claim was verified on the dataset page, not against a signed licence deed; confirm before any commercial redistribution.",
+    "n_rows_raw": 148670,
+    "n_columns_raw": 34,
+    "grain": "one row per mortgage application",
+    "cohort": "complete_application",
+    "cohort_n": 133372,
+    "cohort_prevalence": 0.16001859460756382,
+    "training_data_hash": "d55fcd0f8a4cdbc1edab4e5f82c4a5dab0c7f8390cdf116658635819e665aa81",
+    "split": {
+      "seed": 1729,
+      "design": "stratified random split",
+      "provisional_status": "PROVISIONAL. The file is a single 2019 vintage with unique application IDs and no borrower key, so no temporal and no grouped split is possible. Random-split numbers are internal-validation estimates only: they cannot support drift, stability-over-time or external-validity claims. Temporal validation on multi-vintage data is required before any production use.",
+      "fractions": {
+        "train": 0.6,
+        "validation": 0.2,
+        "test": 0.2
+      },
+      "train": {
+        "n": 80023,
+        "n_defaults": 12805,
+        "prevalence": 0.16001649525761344
+      },
+      "validation": {
+        "n": 26674,
+        "n_defaults": 4268,
+        "prevalence": 0.16000599835045362
+      },
+      "test": {
+        "n": 26675,
+        "n_defaults": 4269,
+        "prevalence": 0.16003748828491096
+      }
+    }
+  },
+  "features": {
+    "schema": [
+      "loan_limit",
+      "approv_in_adv",
+      "loan_type",
+      "loan_purpose",
+      "Credit_Worthiness",
+      "open_credit",
+      "business_or_commercial",
+      "loan_amount",
+      "term",
+      "Neg_ammortization",
+      "interest_only",
+      "lump_sum_payment",
+      "construction_type",
+      "occupancy_type",
+      "Secured_by",
+      "total_units",
+      "income",
+      "Credit_Score",
+      "co-applicant_credit_type",
+      "submission_of_application",
+      "LTV",
+      "Region",
+      "Security_Type",
+      "dtir1"
+    ],
+    "n_features": 24,
+    "numeric": [
+      "loan_amount",
+      "income",
+      "Credit_Score",
+      "LTV",
+      "dtir1",
+      "term"
+    ],
+    "categorical": [
+      "loan_limit",
+      "approv_in_adv",
+      "loan_type",
+      "loan_purpose",
+      "Credit_Worthiness",
+      "open_credit",
+      "business_or_commercial",
+      "Neg_ammortization",
+      "interest_only",
+      "lump_sum_payment",
+      "construction_type",
+      "occupancy_type",
+      "Secured_by",
+      "total_units",
+      "co-applicant_credit_type",
+      "submission_of_application",
+      "Region",
+      "Security_Type"
+    ],
+    "quarantined": [
+      "rate_of_interest",
+      "Interest_rate_spread",
+      "Upfront_charges"
+    ],
+    "excluded": [
+      "ID",
+      "year",
+      "property_value",
+      "credit_type"
+    ],
+    "audit_only": [
+      "Gender",
+      "age"
+    ],
+    "admissibility_matrix": {
+      "ID": {
+        "source": "application identifier",
+        "available_at": "T0",
+        "business_meaning": "row key",
+        "admissible_A": false,
+        "decision": "exclude",
+        "rationale": "Identifier; carries no credit information and would encourage memorisation."
+      },
+      "year": {
+        "source": "snapshot year",
+        "available_at": "T0",
+        "business_meaning": "vintage label",
+        "admissible_A": false,
+        "decision": "exclude",
+        "rationale": "Constant (2019) in every row. Excluded, and the single-vintage limitation is reported explicitly rather than hidden by 'feature selection'."
+      },
+      "loan_limit": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "conforming (cf) vs non-conforming (ncf) loan limit",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Known at application."
+      },
+      "Gender": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "borrower gender / joint application flag",
+        "admissible_A": false,
+        "decision": "audit_only",
+        "rationale": "Protected attribute. Excluded from model inputs by default; used for the fairness audit and the include-vs-exclude sensitivity only. See fairness.py."
+      },
+      "age": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "borrower age band",
+        "admissible_A": false,
+        "decision": "audit_only",
+        "rationale": "Protected attribute. Same governance as Gender; used as a fairness dimension only."
+      },
+      "approv_in_adv": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "pre-approval in advance",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Known at application."
+      },
+      "loan_type": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "loan product type (type1-3)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Product attribute known at application."
+      },
+      "loan_purpose": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "stated purpose (p1-p4)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Stated by the applicant at T0."
+      },
+      "Credit_Worthiness": {
+        "source": "credit bureau",
+        "available_at": "T0",
+        "business_meaning": "creditworthiness class (l1/l2)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Bureau attribute returned with the credit pull."
+      },
+      "open_credit": {
+        "source": "credit bureau",
+        "available_at": "T0",
+        "business_meaning": "has open credit lines",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Bureau attribute available at T0."
+      },
+      "business_or_commercial": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "business/commercial purpose flag",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Known at application."
+      },
+      "loan_amount": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "requested exposure (EAD proxy)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Requested at application; also the exposure weight for the cost analysis."
+      },
+      "rate_of_interest": {
+        "source": "pricing engine",
+        "available_at": "AFTER T0 (quoted post-decision)",
+        "business_meaning": "quoted interest rate",
+        "admissible_A": false,
+        "decision": "quarantine",
+        "rationale": "Pricing field set after the credit decision. In this file it is missing for 99.45% of defaults vs 0.00% of non-defaults (missing=>default rule accuracy 99.87%): an outcome-dependent missingness channel that leaks the label."
+      },
+      "Interest_rate_spread": {
+        "source": "pricing engine",
+        "available_at": "AFTER T0 (quoted post-decision)",
+        "business_meaning": "spread over benchmark rate",
+        "admissible_A": false,
+        "decision": "quarantine",
+        "rationale": "Missing for 36,639/36,639 defaults (100.00%) and 0/112,031 non-defaults (0.00%): the rule 'missing => default' is 100% accurate on all 148,670 rows. Textbook label leakage; quarantined."
+      },
+      "Upfront_charges": {
+        "source": "pricing engine",
+        "available_at": "AFTER T0 (quoted post-decision)",
+        "business_meaning": "upfront fees",
+        "admissible_A": false,
+        "decision": "quarantine",
+        "rationale": "Missing for 99.58% of defaults vs 2.82% of non-defaults (rule accuracy 97.77%). Outcome-dependent missingness; quarantined."
+      },
+      "term": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "requested term in months",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Requested at application."
+      },
+      "Neg_ammortization": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "negative amortisation flag",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Product feature known at T0."
+      },
+      "interest_only": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "interest-only product flag",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Product feature known at T0."
+      },
+      "lump_sum_payment": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "lump-sum payment product flag",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Product feature known at T0."
+      },
+      "property_value": {
+        "source": "valuation",
+        "available_at": "T0",
+        "business_meaning": "appraised property value",
+        "admissible_A": true,
+        "decision": "exclude",
+        "rationale": "Exactly derivable from loan_amount and LTV: LTV == 100 * loan_amount / property_value holds for all 133,572 rows where both are present (max absolute difference 0.0). Keeping all three triple-counts one piece of information and splits importance across twins; loan_amount (exposure) and LTV (risk ratio) are retained and property_value is measured in an ablation rung."
+      },
+      "construction_type": {
+        "source": "property",
+        "available_at": "T0",
+        "business_meaning": "construction type (sb/mh)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Property attribute known at T0; the 'mh' level has only 33 rows (a memorisable rare level) and is folded by a train-fitted minimum-count rule."
+      },
+      "occupancy_type": {
+        "source": "property",
+        "available_at": "T0",
+        "business_meaning": "occupancy type (pr/ir/sr)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Property attribute known at T0."
+      },
+      "Secured_by": {
+        "source": "property",
+        "available_at": "T0",
+        "business_meaning": "collateral (home/land)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Collateral type known at T0."
+      },
+      "total_units": {
+        "source": "property",
+        "available_at": "T0",
+        "business_meaning": "number of units (1U-4U)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Property attribute known at T0."
+      },
+      "income": {
+        "source": "application / income verification",
+        "available_at": "T0",
+        "business_meaning": "borrower income",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Known at T0. Contains a small block of impossible zeros (income == 0 for 348 rows of the primary cohort, of which 340 defaulted): treated as invalid -> missing and imputed from the training median, because a zero-income mortgage applicant is a data error, not a risk signal."
+      },
+      "credit_type": {
+        "source": "credit bureau",
+        "available_at": "T0",
+        "business_meaning": "credit-bureau data source (CIB / CRIF / EXP / EQUI)",
+        "admissible_A": true,
+        "decision": "exclude",
+        "rationale": "A provider identifier, not an applicant attribute. Excluded so the model cannot learn provider-specific offsets that would not transfer to a new bureau; retained as an evaluation segment and measured in an ablation rung (contribution is negligible)."
+      },
+      "Credit_Score": {
+        "source": "credit bureau",
+        "available_at": "T0",
+        "business_meaning": "bureau score (500-900)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Available at T0. Kept as the raw score; the previously engineered credit_score_band truncated at 850 and silently NaN-ed 12.47% of rows, so banding is tested as an ablation rung with corrected bins instead of being forced into the model."
+      },
+      "co-applicant_credit_type": {
+        "source": "credit bureau",
+        "available_at": "T0",
+        "business_meaning": "co-applicant bureau source",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Known at T0; describes whether a co-applicant was scored at all."
+      },
+      "submission_of_application": {
+        "source": "application channel",
+        "available_at": "T0",
+        "business_meaning": "submitted to institution vs not",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Channel attribute observed at T0."
+      },
+      "LTV": {
+        "source": "valuation",
+        "available_at": "T0",
+        "business_meaning": "loan-to-value ratio (%)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Standard underwriting ratio available at T0. Contains impossible values (max 7,831%); values outside the documented [1, 200] band are floored/flagged as invalid and train-fitted capping is applied inside the pipeline."
+      },
+      "Region": {
+        "source": "application",
+        "available_at": "T0",
+        "business_meaning": "region (North / south / ...)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Known at T0. Source file mixes cases ('North' vs 'south'): canonicalised to lower case and logged in the repair log."
+      },
+      "Security_Type": {
+        "source": "property",
+        "available_at": "T0",
+        "business_meaning": "direct/indirect security",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Known at T0. Source file contains the misspelling 'Indriect' on 33 rows: canonicalised to 'indirect' and logged; the level is then folded as rare."
+      },
+      "dtir1": {
+        "source": "underwriting",
+        "available_at": "T0",
+        "business_meaning": "debt-to-income ratio (%)",
+        "admissible_A": true,
+        "decision": "use",
+        "rationale": "Underwriting ratio computed from the application at T0. Missing for 4.75% of defaults vs 6.97% of non-defaults in the primary cohort - mild and in the *safe* direction (a missing=>default rule scores 78.90%, well below the 84.00% majority baseline), so train-fitted median imputation is used."
+      },
+      "Status": {
+        "source": "loan performance",
+        "available_at": "AFTER the outcome window",
+        "business_meaning": "default flag (target)",
+        "admissible_A": false,
+        "decision": "target",
+        "rationale": "The label. Never an input; asserted absent from every feature list in tests."
+      }
+    },
+    "preprocessing": {
+      "invalid_ranges": {
+        "income": [
+          1e-09,
+          100000000.0
+        ],
+        "LTV": [
+          1.0,
+          200.0
+        ],
+        "dtir1": [
+          0.0,
+          100.0
+        ],
+        "Credit_Score": [
+          300.0,
+          900.0
+        ],
+        "term": [
+          12.0,
+          600.0
+        ],
+        "loan_amount": [
+          1.0,
+          50000000.0
+        ],
+        "property_value": [
+          1.0,
+          500000000.0
+        ]
+      },
+      "winsorise": {
+        "loan_amount": [
+          0.005,
+          0.995
+        ],
+        "income": [
+          0.005,
+          0.995
+        ]
+      },
+      "min_category_count": 50,
+      "categorical_encoding": "one-hot with train-fitted rare-level folding; unseen levels are ignored (all-zero block)",
+      "numeric_imputation": "train-fitted median (inside the pipeline)",
+      "scaling": "standardisation for the linear model only (a model requirement, not a data transformation); no separate scaler artifact exists"
+    }
+  },
+  "model": {
+    "family": "xgboost",
+    "params": {
+      "clf__learning_rate": 0.08,
+      "clf__max_depth": 5
+    },
+    "imbalance_policy": "none",
+    "calibration": {
+      "method": "none",
+      "note": "Raw model probabilities, no post-hoc calibration."
+    },
+    "threshold": 0.1640287155318529,
+    "cost_ratio": 5,
+    "threshold_policy": {
+      "selected_on": "validation probabilities of the selected calibrated model",
+      "rule": "Minimise expected cost per applicant at FN:FP = 5:1 on the validation split, then freeze the numeric threshold. Reported sensitivities: the full FN:FP grid and a capacity-constrained variant (flag rate <= 25%).",
+      "default_0_5_is_not_a_policy": "The 0.5 cut-off is reported only as a reference point, never as the decision rule."
+    },
+    "cost_assumptions": {
+      "EAD": "loan_amount (requested principal), used as the exposure proxy",
+      "LGD": 0.45,
+      "LGD_note": "Conservative unsecured-style LGD; mortgage work-out LGDs are typically lower. Sensitivity at LGD = 0.25 is reported alongside.",
+      "review_cost": 250.0,
+      "review_cost_note": "Fully-loaded cost of one manual underwriting review, in the same currency unit as loan_amount (approximately 250).",
+      "margin_forgone_on_false_alarm": 0.006,
+      "margin_note": "0.6% of principal of net interest margin forgone when a good application is declined or delayed.",
+      "currency": "unnormalised source units (the dataset's loan_amount scale)"
+    },
+    "tuning": {
+      "n_trials": 4,
+      "trials": [
+        {
+          "params": {
+            "clf__learning_rate": 0.08,
+            "clf__max_depth": 5
+          },
+          "mean_score": 0.6163576416213177,
+          "std_score": 0.0016283362712373646
+        },
+        {
+          "params": {
+            "clf__learning_rate": 0.03,
+            "clf__max_depth": 5
+          },
+          "mean_score": 0.6129517553840718,
+          "std_score": 0.0011903087977067997
+        },
+        {
+          "params": {
+            "clf__learning_rate": 0.08,
+            "clf__max_depth": 3
+          },
+          "mean_score": 0.6013067408659731,
+          "std_score": 0.002665179614004662
+        },
+        {
+          "params": {
+            "clf__learning_rate": 0.03,
+            "clf__max_depth": 3
+          },
+          "mean_score": 0.5832651824859694,
+          "std_score": 0.0032149788418150845
+        }
+      ],
+      "best_params_argmax": {
+        "clf__learning_rate": 0.08,
+        "clf__max_depth": 5
+      },
+      "best_score_argmax": 0.6163576416213177,
+      "best_score_std": 0.0016283362712373646,
+      "scoring": "average_precision"
+    }
+  },
+  "metrics": {
+    "validation": {
+      "metrics": {
+        "n": 26674,
+        "n_positives": 4268,
+        "prevalence": 0.16000599835045362,
+        "roc_auc": 0.8232814477829735,
+        "pr_auc": 0.619706481931382,
+        "brier": 0.09207676468977004,
+        "log_loss": 0.31484872856011165,
+        "mean_predicted_probability": 0.1609939229283764,
+        "calibration_in_the_large": 0.0009879245779227663,
+        "pr_auc_lift_over_prevalence": 3.873020313738914,
+        "calibration_intercept": 0.03286348619132691,
+        "calibration_slope": 1.028901304699161,
+        "ece": 0.0053290592663051755,
+        "max_bin_gap": 0.016864208322273977
+      },
+      "ci95": {
+        "roc_auc": {
+          "point": 0.8232814477829735,
+          "ci_low": 0.8163907960402477,
+          "ci_high": 0.8308814374220789,
+          "n_boot_effective": 1000
+        },
+        "pr_auc": {
+          "point": 0.619706481931382,
+          "ci_low": 0.6075543787546891,
+          "ci_high": 0.6319027019526992,
+          "n_boot_effective": 1000
+        },
+        "brier": {
+          "point": 0.09207676468977004,
+          "ci_low": 0.0904030815305442,
+          "ci_high": 0.09378735931076831,
+          "n_boot_effective": 1000
+        },
+        "log_loss": {
+          "point": 0.31484872856011165,
+          "ci_low": 0.3097251907503636,
+          "ci_high": 0.3198315353403926,
+          "n_boot_effective": 1000
+        },
+        "ece": {
+          "point": 0.0053290592663051755,
+          "ci_low": 0.004122845564401672,
+          "ci_high": 0.01000020093801385,
+          "n_boot_effective": 1000
+        }
+      },
+      "confusion_at_frozen_threshold": {
+        "threshold": 0.1640287155318529,
+        "tn": 18203,
+        "fp": 4203,
+        "fn": 1372,
+        "tp": 2896,
+        "n": 26674,
+        "flag_rate": 0.26613931168928545,
+        "accuracy": 0.7909949763814951,
+        "precision": 0.4079447809550641,
+        "recall_tpr": 0.6785379568884724,
+        "fpr": 0.1875836829420691,
+        "specificity": 0.8124163170579309,
+        "npv": 0.9299106002554278,
+        "fnr": 0.32146204311152765
+      },
+      "confusion_at_0_5": {
+        "threshold": 0.5,
+        "tn": 22013,
+        "fp": 393,
+        "fn": 2672,
+        "tp": 1596,
+        "n": 26674,
+        "flag_rate": 0.07456699407662892,
+        "accuracy": 0.8850940991227413,
+        "precision": 0.8024132730015083,
+        "recall_tpr": 0.3739456419868791,
+        "fpr": 0.017539944657680977,
+        "specificity": 0.9824600553423191,
+        "npv": 0.8917561272027547,
+        "fnr": 0.6260543580131209
+      },
+      "n": 26674,
+      "prevalence": 0.16000599835045362
+    },
+    "locked_test": {
+      "n": 26675,
+      "prevalence": 0.16003748828491096,
+      "metrics": {
+        "n": 26675,
+        "n_positives": 4269,
+        "prevalence": 0.16003748828491096,
+        "roc_auc": 0.8203297921550687,
+        "pr_auc": 0.6242583388854026,
+        "brier": 0.09139213675941656,
+        "log_loss": 0.31404431305906905,
+        "mean_predicted_probability": 0.15993859114528625,
+        "calibration_in_the_large": -9.889713962471514e-05,
+        "pr_auc_lift_over_prevalence": 3.900700676919212,
+        "calibration_intercept": 0.06946694312084528,
+        "calibration_slope": 1.0449266551499599,
+        "ece": 0.007180249870291295,
+        "max_bin_gap": 0.023678915517179044
+      },
+      "ci95": {
+        "roc_auc": {
+          "point": 0.8203297921550687,
+          "ci_low": 0.8123854783223138,
+          "ci_high": 0.8278682139883766,
+          "n_boot_effective": 1000
+        },
+        "pr_auc": {
+          "point": 0.6242583388854026,
+          "ci_low": 0.6118320359533478,
+          "ci_high": 0.637120251167953,
+          "n_boot_effective": 1000
+        },
+        "brier": {
+          "point": 0.09139213675941656,
+          "ci_low": 0.08965908150457352,
+          "ci_high": 0.09312438694716688,
+          "n_boot_effective": 1000
+        },
+        "log_loss": {
+          "point": 0.31404431305906905,
+          "ci_low": 0.3087294631314118,
+          "ci_high": 0.3193883479820209,
+          "n_boot_effective": 1000
+        },
+        "ece": {
+          "point": 0.007180249870291295,
+          "ci_low": 0.005309005494405378,
+          "ci_high": 0.011281018323412082,
+          "n_boot_effective": 1000
+        }
+      },
+      "confusion_at_frozen_threshold": {
+        "threshold": 0.1640287155318529,
+        "tn": 18209,
+        "fp": 4197,
+        "fn": 1435,
+        "tp": 2834,
+        "n": 26675,
+        "flag_rate": 0.2635801312089972,
+        "accuracy": 0.7888659793814433,
+        "precision": 0.4030721092305504,
+        "recall_tpr": 0.6638557039119232,
+        "fpr": 0.187315897527448,
+        "specificity": 0.812684102472552,
+        "npv": 0.9269497047444513,
+        "fnr": 0.33614429608807683
+      },
+      "confusion_at_0_5": {
+        "threshold": 0.5,
+        "tn": 22094,
+        "fp": 312,
+        "fn": 2688,
+        "tp": 1581,
+        "n": 26675,
+        "flag_rate": 0.07096532333645736,
+        "accuracy": 0.887535145267104,
+        "precision": 0.8351822503961965,
+        "recall_tpr": 0.3703443429374561,
+        "fpr": 0.01392484156029635,
+        "specificity": 0.9860751584397036,
+        "npv": 0.891534178032443,
+        "fnr": 0.6296556570625439
+      },
+      "cost_at_frozen_threshold": {
+        "ratio": 5,
+        "threshold": 0.1640287155318529,
+        "cost_per_1000": 82.94968883557021,
+        "cost_fn_component_per_1000": 51.43585513983655,
+        "cost_fp_component_per_1000": 31.513833695733673,
+        "flag_rate": 0.26613931168928545,
+        "recall": 0.6785379568884724,
+        "precision": 0.4079447809550641,
+        "fpr": 0.1875836829420691
+      }
+    },
+    "prevalence_baseline_pr_auc": 0.16000599835045362,
+    "seed_stability": {
+      "family": "xgboost",
+      "per_seed": [
+        {
+          "seed": 1729,
+          "pr_auc": 0.619706481931382,
+          "roc_auc": 0.8232814477829735,
+          "brier": 0.09207676468977004
+        },
+        {
+          "seed": 1730,
+          "pr_auc": 0.6217675872964353,
+          "roc_auc": 0.8238953213763786,
+          "brier": 0.09183547245066949
+        },
+        {
+          "seed": 1731,
+          "pr_auc": 0.6201584454627462,
+          "roc_auc": 0.8234152986618845,
+          "brier": 0.0920091725767507
+        },
+        {
+          "seed": 1732,
+          "pr_auc": 0.6222156290678994,
+          "roc_auc": 0.8239297513778484,
+          "brier": 0.09174335610522381
+        },
+        {
+          "seed": 1733,
+          "pr_auc": 0.6211275101753932,
+          "roc_auc": 0.8237856159411713,
+          "brier": 0.09193086533272601
+        }
+      ],
+      "pr_auc_mean": 0.6209951307867712,
+      "pr_auc_std": 0.0010564667079498984,
+      "roc_auc_mean": 0.8236614870280512,
+      "roc_auc_std": 0.0002945720583903173,
+      "brier_mean": 0.09191912623102802,
+      "brier_std": 0.00013321892381972568,
+      "note": "Same split, same features, same hyper-parameters; only the estimator seed changes. The spread is the reference against which small ablation deltas should be judged: a delta smaller than this standard deviation is not evidence of a real improvement."
+    },
+    "evaluation_count": 1
+  },
+  "fairness": {
+    "excluded_from_model": [
+      "Gender",
+      "age"
+    ],
+    "justification": "Gender and age are excluded from model inputs by default: they are protected attributes, and including them would require a written legal justification plus a demonstrated performance need that a proxy audit does not support. They are retained as audit dimensions, and an include-vs-exclude sensitivity is reported.",
+    "include_vs_exclude": {
+      "rows": [
+        {
+          "policy": "excluded (deployed policy)",
+          "features": [
+            "loan_limit",
+            "approv_in_adv",
+            "loan_type",
+            "loan_purpose",
+            "Credit_Worthiness",
+            "open_credit",
+            "business_or_commercial",
+            "loan_amount",
+            "term",
+            "Neg_ammortization",
+            "interest_only",
+            "lump_sum_payment",
+            "construction_type",
+            "occupancy_type",
+            "Secured_by",
+            "total_units",
+            "income",
+            "Credit_Score",
+            "co-applicant_credit_type",
+            "submission_of_application",
+            "LTV",
+            "Region",
+            "Security_Type",
+            "dtir1"
+          ],
+          "validation_roc_auc": 0.8232814477829735,
+          "validation_pr_auc": 0.619706481931382,
+          "validation_brier": 0.09207676468977004,
+          "gender_fpr_gap": 0.18310646706996497,
+          "age_fpr_gap": 0.09191249964303053
+        },
+        {
+          "policy": "included (sensitivity only)",
+          "features": [
+            "loan_limit",
+            "approv_in_adv",
+            "loan_type",
+            "loan_purpose",
+            "Credit_Worthiness",
+            "open_credit",
+            "business_or_commercial",
+            "loan_amount",
+            "term",
+            "Neg_ammortization",
+            "interest_only",
+            "lump_sum_payment",
+            "construction_type",
+            "occupancy_type",
+            "Secured_by",
+            "total_units",
+            "income",
+            "Credit_Score",
+            "co-applicant_credit_type",
+            "submission_of_application",
+            "LTV",
+            "Region",
+            "Security_Type",
+            "dtir1",
+            "Gender",
+            "age"
+          ],
+          "validation_roc_auc": 0.8246860663577443,
+          "validation_pr_auc": 0.620476424058979,
+          "validation_brier": 0.09199772109575938,
+          "gender_fpr_gap": 0.17287451572188028,
+          "age_fpr_gap": 0.13115299212944645
+        }
+      ],
+      "delta_roc_auc_from_inclusion": 0.0014046185747708106,
+      "decision": "Gender and age stay excluded: inclusion changes ranking by +0.0014 ROC-AUC, i.e. no material performance need, while it adds a protected-attribute exposure that would require legal justification."
+    },
+    "subgroup_gaps_test_fpr": {
+      "Gender": {
+        "metric": "fpr",
+        "min_group": "Joint",
+        "min_value": 0.09804798092683653,
+        "max_group": "Sex Not Available",
+        "max_value": 0.2720861172976986,
+        "gap": 0.17403813637086207,
+        "ratio": 2.775030293594005
+      },
+      "age": {
+        "metric": "fpr",
+        "min_group": "35-44",
+        "min_value": 0.16471289489370156,
+        "max_group": "<25",
+        "max_value": 0.3149171270718232,
+        "gap": 0.15020423217812162,
+        "ratio": 1.9119154409559544
+      }
+    },
+    "subgroup_gaps_test_tpr": {
+      "Gender": {
+        "metric": "tpr",
+        "min_group": "Joint",
+        "min_value": 0.5869809203142536,
+        "max_group": "Sex Not Available",
+        "max_value": 0.69921875,
+        "gap": 0.11223782968574636,
+        "ratio": 1.191212057839388
+      },
+      "age": {
+        "metric": "tpr",
+        "min_group": "45-54",
+        "min_value": 0.6388329979879276,
+        "max_group": "<25",
+        "max_value": 0.9024390243902439,
+        "gap": 0.26360602640231634,
+        "ratio": 1.4126368350297676
+      }
+    },
+    "proxy_review": [
+      {
+        "protected_expression": "Gender == 'Female'",
+        "proxy_auc_on_validation": 0.8132333516096768,
+        "target_base_rate_validation": 0.18017545175076854,
+        "n_train": 80023,
+        "n_eval": 26674,
+        "interpretation": "Features carry material information about the protected attribute (proxy risk: high)."
+      },
+      {
+        "protected_expression": "age in ('<25','25-34')",
+        "proxy_auc_on_validation": 0.7863120324707469,
+        "target_base_rate_validation": 0.13627502436829872,
+        "n_train": 80023,
+        "n_eval": 26674,
+        "interpretation": "Features carry material information about the protected attribute (proxy risk: high)."
+      },
+      {
+        "protected_expression": "Gender == 'Sex Not Available'",
+        "proxy_auc_on_validation": 0.9326441558985912,
+        "target_base_rate_validation": 0.25163080152957934,
+        "n_train": 80023,
+        "n_eval": 26674,
+        "interpretation": "Features carry material information about the protected attribute (proxy risk: high)."
+      },
+      {
+        "protected_expression": "age in ('65-74','>74')",
+        "proxy_auc_on_validation": 0.7864433047202756,
+        "target_base_rate_validation": 0.1869610857014321,
+        "n_train": 80023,
+        "n_eval": 26674,
+        "interpretation": "Features carry material information about the protected attribute (proxy risk: high)."
+      }
+    ],
+    "audit_tables": {
+      "Gender": [
+        {
+          "dimension": "Gender",
+          "group": "Joint",
+          "n": 7602,
+          "n_positives": 891,
+          "prevalence": 0.11720599842146803,
+          "mean_predicted": 0.11569408872425732,
+          "calibration_in_the_large": -0.0015119096972107116,
+          "roc_auc": 0.8308826271623668,
+          "pr_auc": 0.5912460386071743,
+          "flag_rate": 0.15535385424888187,
+          "tpr": 0.5869809203142536,
+          "fpr": 0.09804798092683653,
+          "precision": 0.4428450465707028,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 1.0,
+          "tpr_ratio_to_reference": 1.0
+        },
+        {
+          "dimension": "Gender",
+          "group": "Male",
+          "n": 7505,
+          "n_positives": 1304,
+          "prevalence": 0.1737508327781479,
+          "mean_predicted": 0.16588781447175252,
+          "calibration_in_the_large": -0.00786301830639538,
+          "roc_auc": 0.811326814495584,
+          "pr_auc": 0.628714353970476,
+          "flag_rate": 0.27288474350433045,
+          "tpr": 0.6602760736196319,
+          "fpr": 0.19142073859054992,
+          "precision": 0.42041015625,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 1.756536680880542,
+          "tpr_ratio_to_reference": 1.1248680336426233
+        },
+        {
+          "dimension": "Gender",
+          "group": "Sex Not Available",
+          "n": 6668,
+          "n_positives": 1280,
+          "prevalence": 0.19196160767846432,
+          "mean_predicted": 0.19606332656598902,
+          "calibration_in_the_large": 0.004101718887524697,
+          "roc_auc": 0.8020006843912397,
+          "pr_auc": 0.6347122692877794,
+          "flag_rate": 0.35407918416316736,
+          "tpr": 0.69921875,
+          "fpr": 0.2720861172976986,
+          "precision": 0.3790766624311732,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 2.279178626594749,
+          "tpr_ratio_to_reference": 1.191212057839388
+        },
+        {
+          "dimension": "Gender",
+          "group": "Female",
+          "n": 4900,
+          "n_positives": 794,
+          "prevalence": 0.1620408163265306,
+          "mean_predicted": 0.17030962187065077,
+          "calibration_in_the_large": 0.008268805544120156,
+          "roc_auc": 0.8222236672756341,
+          "pr_auc": 0.6380087193329342,
+          "flag_rate": 0.2940816326530612,
+          "tpr": 0.698992443324937,
+          "fpr": 0.21578178275694107,
+          "precision": 0.3851492019430951,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 1.8929793153501873,
+          "tpr_ratio_to_reference": 1.1908265143451604
+        }
+      ],
+      "age": [
+        {
+          "dimension": "age",
+          "group": "45-54",
+          "n": 6363,
+          "n_positives": 994,
+          "prevalence": 0.1562156215621562,
+          "mean_predicted": 0.15353901217854504,
+          "calibration_in_the_large": -0.002676609383611167,
+          "roc_auc": 0.8119438366087754,
+          "pr_auc": 0.6009171027307676,
+          "flag_rate": 0.24783906962124783,
+          "tpr": 0.6388329979879276,
+          "fpr": 0.1754516669770907,
+          "precision": 0.40266328471781865,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 1.0,
+          "tpr_ratio_to_reference": 1.0
+        },
+        {
+          "dimension": "age",
+          "group": "35-44",
+          "n": 5882,
+          "n_positives": 849,
+          "prevalence": 0.14433866031961917,
+          "mean_predicted": 0.1447288006908599,
+          "calibration_in_the_large": 0.0003901403712407159,
+          "roc_auc": 0.8320437292901012,
+          "pr_auc": 0.6399301907616399,
+          "flag_rate": 0.2366541992519551,
+          "tpr": 0.6631330977620731,
+          "fpr": 0.16471289489370156,
+          "precision": 0.40445402298850575,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 0.9548704310971404,
+          "tpr_ratio_to_reference": 1.0380382664181111
+        },
+        {
+          "dimension": "age",
+          "group": "55-64",
+          "n": 5778,
+          "n_positives": 1012,
+          "prevalence": 0.17514710972654898,
+          "mean_predicted": 0.16817055279964452,
+          "calibration_in_the_large": -0.006976556926904465,
+          "roc_auc": 0.8191826077004606,
+          "pr_auc": 0.6454916425862973,
+          "flag_rate": 0.27379716164762896,
+          "tpr": 0.6818181818181818,
+          "fpr": 0.18715904322282836,
+          "precision": 0.4361567635903919,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 1.1047376915433502,
+          "tpr_ratio_to_reference": 1.0672870436649964
+        },
+        {
+          "dimension": "age",
+          "group": "65-74",
+          "n": 3683,
+          "n_positives": 659,
+          "prevalence": 0.1789302199294054,
+          "mean_predicted": 0.17824302055093377,
+          "calibration_in_the_large": -0.0006871993784716146,
+          "roc_auc": 0.7897246910903968,
+          "pr_auc": 0.593531607163501,
+          "flag_rate": 0.3008417051316861,
+          "tpr": 0.6418816388467374,
+          "fpr": 0.226521164021164,
+          "precision": 0.38176895306859204,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 1.213859080375979,
+          "tpr_ratio_to_reference": 1.0047722031711133
+        },
+        {
+          "dimension": "age",
+          "group": "25-34",
+          "n": 3484,
+          "n_positives": 476,
+          "prevalence": 0.13662456946039037,
+          "mean_predicted": 0.14649546187158233,
+          "calibration_in_the_large": 0.009870892411191962,
+          "roc_auc": 0.8504066187645272,
+          "pr_auc": 0.6367656571268664,
+          "flag_rate": 0.24167623421354764,
+          "tpr": 0.6890756302521008,
+          "fpr": 0.17087765957446807,
+          "precision": 0.38954869358669836,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 0.9751337211799643,
+          "tpr_ratio_to_reference": 1.0786475220009264
+        },
+        {
+          "dimension": "age",
+          "group": ">74",
+          "n": 1263,
+          "n_positives": 238,
+          "prevalence": 0.18844022169437846,
+          "mean_predicted": 0.1993459558795757,
+          "calibration_in_the_large": 0.010905734185197247,
+          "roc_auc": 0.7870793195326911,
+          "pr_auc": 0.6166499235699099,
+          "flag_rate": 0.3452098178939034,
+          "tpr": 0.6638655462184874,
+          "fpr": 0.27121951219512197,
+          "precision": 0.3623853211009174,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 1.3928789291432515,
+          "tpr_ratio_to_reference": 1.0391848077813801
+        },
+        {
+          "dimension": "age",
+          "group": "<25",
+          "n": 222,
+          "n_positives": 41,
+          "prevalence": 0.18468468468468469,
+          "mean_predicted": 0.21520607406693,
+          "calibration_in_the_large": 0.0305213893822453,
+          "roc_auc": 0.9006872389165881,
+          "pr_auc": 0.7829832314215077,
+          "flag_rate": 0.42342342342342343,
+          "tpr": 0.9024390243902439,
+          "fpr": 0.3149171270718232,
+          "precision": 0.39361702127659576,
+          "below_min_group_size": false,
+          "disparate_impact_flag_rate": null,
+          "flag_rate_ratio_to_reference": 1.708461156146635,
+          "tpr_ratio_to_reference": 1.4126368350297676
+        }
+      ]
+    },
+    "residual_risk": [
+      {
+        "option": "Exclude Gender and age from model inputs",
+        "decision": "ADOPTED",
+        "rationale": "Removes direct use of protected attributes and the need for a legal justification for their inclusion."
+      },
+      {
+        "option": "Subgroup-specific thresholds (equalised odds style)",
+        "decision": "CONSIDERED, NOT ADOPTED",
+        "rationale": "Would change flag rates by group and may itself constitute differential treatment; needs legal sign-off before any use."
+      },
+      {
+        "option": "Feature removal based on disparity evidence",
+        "decision": "NOT TRIGGERED",
+        "rationale": "No retained feature produced both a large disparity signal and was replaceable; removing Region or product flags would materially degrade ranking for all groups."
+      },
+      {
+        "option": "Proxy monitoring in production",
+        "decision": "ADOPTED (monitoring plan)",
+        "rationale": "Re-run the proxy review each vintage. Largest observed subgroup false-positive-rate gap (Gender): 0.1740 - tracked as a tolerance metric with a review trigger."
+      },
+      {
+        "option": "Worked-example (matched-pair) testing",
+        "decision": "REQUIRED BEFORE DEPLOYMENT",
+        "rationale": "Identical applications differing only in a protected attribute must receive the same score; this is a pre-deployment acceptance test, not something a retrospective audit can substitute for."
+      }
+    ]
+  },
+  "explainability": {
+    "top_features_permutation": [
+      "LTV",
+      "income",
+      "dtir1",
+      "loan_amount",
+      "loan_purpose",
+      "submission_of_application",
+      "Neg_ammortization",
+      "loan_type"
+    ],
+    "permutation_rank_stability_spearman": 0.997391304347826,
+    "shap_top_features": [
+      {
+        "feature": "LTV",
+        "mean_abs_shap": 0.47928255796432495
+      },
+      {
+        "feature": "income",
+        "mean_abs_shap": 0.4357472360134125
+      },
+      {
+        "feature": "dtir1",
+        "mean_abs_shap": 0.34590235352516174
+      },
+      {
+        "feature": "submission_of_application",
+        "mean_abs_shap": 0.3317398726940155
+      },
+      {
+        "feature": "loan_amount",
+        "mean_abs_shap": 0.2728531062602997
+      },
+      {
+        "feature": "loan_purpose",
+        "mean_abs_shap": 0.220999613404274
+      },
+      {
+        "feature": "Neg_ammortization",
+        "mean_abs_shap": 0.20495370030403137
+      },
+      {
+        "feature": "loan_type",
+        "mean_abs_shap": 0.2037172019481659
+      },
+      {
+        "feature": "co-applicant_credit_type",
+        "mean_abs_shap": 0.11771892011165619
+      },
+      {
+        "feature": "lump_sum_payment",
+        "mean_abs_shap": 0.09532344341278076
+      },
+      {
+        "feature": "Region",
+        "mean_abs_shap": 0.08988824486732483
+      },
+      {
+        "feature": "occupancy_type",
+        "mean_abs_shap": 0.07944000512361526
+      },
+      {
+        "feature": "Credit_Score",
+        "mean_abs_shap": 0.06572038680315018
+      },
+      {
+        "feature": "loan_limit",
+        "mean_abs_shap": 0.0650990679860115
+      },
+      {
+        "feature": "approv_in_adv",
+        "mean_abs_shap": 0.06487169116735458
+      }
+    ],
+    "claim_reconciliation": "The top ranked features below are the only ones this project may name as 'most influential'. Any claim that names a different feature set is unsupported by the regenerated evidence.",
+    "non_causal_disclaimer": "All explainability statements in this project are associational. Permutation importance and SHAP quantify how the fitted score uses each input within this dataset; they do not identify causal effects, they do not justify policy interventions, and they are not adverse-action reason codes. A validated reason-code procedure (e.g. reason codes derived from monotone constrained contributions with documented grouping and human review) would be required before any adverse-action communication."
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.1.190+-x86_64-with-glibc2.41",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.11.2",
+    "xgboost": "3.5.0",
+    "lightgbm": "4.7.0",
+    "imbalanced-learn": "not installed",
+    "shap": "0.54.1",
+    "scipy": "1.17.1",
+    "git_sha": "unknown"
+  },
+  "known_limitations": [
+    "Single 2019 vintage: no temporal or external validation is possible, so no drift, stability-over-time or out-of-time performance claim is made.",
+    "Random stratified split is a provisional internal-validation design (no borrower identifier exists for a grouped split, no timestamp for a temporal split).",
+    "Outcome horizon after T0 is undocumented in the source file.",
+    "Labels are treated as observed; no censoring or recovery modelling is possible.",
+    "The EQUI incomplete-application segment is excluded from the primary cohort and must be routed to a separate verification workflow in any real deployment.",
+    "Gender and age are excluded from inputs; the fairness audit documents residual disparities and proxy risk but is not a legal clearance.",
+    "Threshold and calibrator are specific to this vintage and must be refit on validation data from the deployment population."
+  ],
+  "monitoring_plan": {
+    "input_drift": "Population Stability Index per feature vs the training reference, alert at PSI > 0.10 (investigate) / 0.25 (retrain).",
+    "missingness_alerts": "Per-field missingness monitored separately: a jump in pricing-field missingness is a data-quality incident, not a risk signal (it was the leakage channel here).",
+    "score_distribution": "Weekly score histogram, flag rate and referral volume vs the champion reference.",
+    "calibration_tracking": "Once outcomes mature, monthly calibration slope/intercept and Brier score against realised default rates.",
+    "fairness_monitoring": "Quarterly subgroup flag-rate/TPR/FPR dashboard with tolerance thresholds and a documented escalation path.",
+    "retraining_triggers": "PSI > 0.25 on material features, calibration slope outside [0.8, 1.2], or a new vintage becoming available.",
+    "governance": "Champion/challenger with a shadow period, independent validation before promotion, versioned model card per release."
+  },
+  "artifact": {
+    "file": "loan_default_scorer_v1.joblib",
+    "sha256": "1200b4692c71b2e425d37bd9529f407738e3a0c7cb3fdd3be971bde4ee48138a",
+    "scoring_api": "loan_default.artifacts.score_records(records, artifact_path=...)",
+    "round_trip_test": "tests/test_artifact.py::test_raw_row_round_trip"
+  },
+  "extra": {
+    "report": "reports/model_report.md"
+  }
+}

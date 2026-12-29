@@ -1,0 +1,5 @@
+mkdir -p failed for path /home/user/.config/matplotlib: [Errno 20] Not a directory: '/home/user/.config/matplotlib'
+Matplotlib created a temporary cache directory at /tmp/matplotlib-rv5h03ar because there was an issue with the default path (/home/user/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+15:47:44 | INFO    | report | Wrote /home/user/loan-default-prediction/reports/model_report.md (83446 characters)
+15:47:44 | INFO    | report | Injected the results block into README.md
+15:47:44 | INFO    | report | Wrote /home/user/loan-default-prediction/artifacts/model_card.json

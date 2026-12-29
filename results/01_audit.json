@@ -1,0 +1,1752 @@
+{
+  "step": "01_audit",
+  "generated_at_utc": "2026-12-29T15:40:06Z",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.1.190+-x86_64-with-glibc2.41",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.11.2",
+    "xgboost": "3.5.0",
+    "lightgbm": "4.7.0",
+    "imbalanced-learn": "not installed",
+    "shap": "0.54.1",
+    "scipy": "1.17.1",
+    "git_sha": "unknown"
+  },
+  "data_contract": {
+    "path": "data/raw/Loan_Default.csv",
+    "sha256": "830ca26397cdacb3b6da260c26099cb3bbc51415ec6113ca6b4792f8eb985660",
+    "sha256_matches_expected": true,
+    "n_rows": 148670,
+    "n_columns": 34,
+    "columns": [
+      "ID",
+      "year",
+      "loan_limit",
+      "Gender",
+      "approv_in_adv",
+      "loan_type",
+      "loan_purpose",
+      "Credit_Worthiness",
+      "open_credit",
+      "business_or_commercial",
+      "loan_amount",
+      "rate_of_interest",
+      "Interest_rate_spread",
+      "Upfront_charges",
+      "term",
+      "Neg_ammortization",
+      "interest_only",
+      "lump_sum_payment",
+      "property_value",
+      "construction_type",
+      "occupancy_type",
+      "Secured_by",
+      "total_units",
+      "income",
+      "credit_type",
+      "Credit_Score",
+      "co-applicant_credit_type",
+      "age",
+      "submission_of_application",
+      "LTV",
+      "Region",
+      "Security_Type",
+      "Status",
+      "dtir1"
+    ],
+    "dtypes": {
+      "ID": "int64",
+      "year": "int64",
+      "loan_limit": "object",
+      "Gender": "object",
+      "approv_in_adv": "object",
+      "loan_type": "object",
+      "loan_purpose": "object",
+      "Credit_Worthiness": "object",
+      "open_credit": "object",
+      "business_or_commercial": "object",
+      "loan_amount": "int64",
+      "rate_of_interest": "float64",
+      "Interest_rate_spread": "float64",
+      "Upfront_charges": "float64",
+      "term": "float64",
+      "Neg_ammortization": "object",
+      "interest_only": "object",
+      "lump_sum_payment": "object",
+      "property_value": "float64",
+      "construction_type": "object",
+      "occupancy_type": "object",
+      "Secured_by": "object",
+      "total_units": "object",
+      "income": "float64",
+      "credit_type": "object",
+      "Credit_Score": "int64",
+      "co-applicant_credit_type": "object",
+      "age": "object",
+      "submission_of_application": "object",
+      "LTV": "float64",
+      "Region": "object",
+      "Security_Type": "object",
+      "Status": "int64",
+      "dtir1": "float64"
+    },
+    "duplicate_rows": 0,
+    "duplicate_ids": 0,
+    "missing_columns": [],
+    "target_prevalence": 0.24644514696979888,
+    "n_defaults": 36639,
+    "year_values": [
+      2019
+    ],
+    "grain": "one row per mortgage application",
+    "licence_note": "Kaggle 'Loan Default' dataset (yasserh/loan-default-dataset), redistributed here under the dataset's CC0 1.0 public-domain dedication as stated on the Kaggle page. The CC0 claim was verified on the dataset page, not against a signed licence deed; confirm before any commercial redistribution."
+  },
+  "repair_log": [
+    {
+      "rule": "canonicalise_category",
+      "column": "Region",
+      "rows_affected": 75957,
+      "detail": "mapping={'North': 'north', 'south': 'south', 'central': 'central', 'North-East': 'north_east'}"
+    },
+    {
+      "rule": "canonicalise_category",
+      "column": "Security_Type",
+      "rows_affected": 33,
+      "detail": "mapping={'Indriect': 'indirect', 'direct': 'direct'}"
+    },
+    {
+      "rule": "invalid_range_to_missing",
+      "column": "income",
+      "rows_affected": 1260,
+      "detail": "outside [1e-09, 100000000.0] -> missing (train-fitted median imputation later)"
+    },
+    {
+      "rule": "invalid_range_to_missing",
+      "column": "LTV",
+      "rows_affected": 18,
+      "detail": "outside [1.0, 200.0] -> missing (train-fitted median imputation later)"
+    }
+  ],
+  "cohort_flow": [
+    {
+      "step": 0,
+      "stage": "Raw file rows",
+      "rows": 148670,
+      "removed": 0,
+      "note": "148,670 x 34, single 2019 vintage"
+    },
+    {
+      "step": 1,
+      "stage": "Duplicate rows / duplicate IDs removed",
+      "rows": 148670,
+      "removed": 0,
+      "note": "0 exact duplicates, 0 duplicate IDs"
+    },
+    {
+      "step": 2,
+      "stage": "Rows with a defined Status (eligible population)",
+      "rows": 148670,
+      "removed": 0,
+      "note": "Status is complete for all rows"
+    },
+    {
+      "step": 3,
+      "stage": "Excluded incomplete-application segment (credit_type == EQUI)",
+      "rows": 133372,
+      "removed": 15298,
+      "note": "EQUI n=15,298, prevalence 99.9935% - completeness artifact"
+    },
+    {
+      "step": 4,
+      "stage": "PRIMARY MODELLING COHORT (complete applications)",
+      "rows": 133372,
+      "removed": 0,
+      "note": "prevalence 16.0019% (21,342 defaults)"
+    }
+  ],
+  "cohorts": {
+    "all_rows": {
+      "name": "all_rows",
+      "role": "audit_reference",
+      "description": "Every row of the source file (contains the EQUI completeness artifact and outcome-dependent pricing missingness: reported for audit only, never as a result).",
+      "n_rows": 148670,
+      "n_defaults": 36639,
+      "n_non_defaults": 112031,
+      "prevalence": 0.24644514696979888
+    },
+    "complete_application": {
+      "name": "complete_application",
+      "role": "primary",
+      "description": "Applications with credit_type != 'EQUI' (complete-application segment). Primary cohort for every headline number in the report.",
+      "n_rows": 133372,
+      "n_defaults": 21342,
+      "n_non_defaults": 112030,
+      "prevalence": 0.16001859460756382
+    },
+    "complete_case": {
+      "name": "complete_case",
+      "role": "sensitivity",
+      "description": "Complete-case subset of the primary cohort (drops ~13% of rows that have at least one missing admissible field). Sensitivity analysis only.",
+      "n_rows": 120173,
+      "n_defaults": 19303,
+      "n_non_defaults": 100870,
+      "prevalence": 0.16062676308322169
+    },
+    "equi_only": {
+      "name": "equi_only",
+      "role": "segment",
+      "description": "The excluded incomplete-application segment, reported separately with its own prevalence so the exclusion cannot hide anything.",
+      "n_rows": 15298,
+      "n_defaults": 15297,
+      "n_non_defaults": 1,
+      "prevalence": 0.9999346319780363
+    }
+  },
+  "missingness_all_rows": [
+    {
+      "column": "Upfront_charges",
+      "missing_pct_overall": 26.6644,
+      "missing_pct_Status=0": 2.8171,
+      "missing_pct_Status=1": 99.5824,
+      "n_unique": 58271,
+      "dtype": "float64"
+    },
+    {
+      "column": "Interest_rate_spread",
+      "missing_pct_overall": 24.6445,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 100.0,
+      "n_unique": 22516,
+      "dtype": "float64"
+    },
+    {
+      "column": "rate_of_interest",
+      "missing_pct_overall": 24.51,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 99.4541,
+      "n_unique": 131,
+      "dtype": "float64"
+    },
+    {
+      "column": "dtir1",
+      "missing_pct_overall": 16.2245,
+      "missing_pct_Status=0": 6.9722,
+      "missing_pct_Status=1": 44.5154,
+      "n_unique": 57,
+      "dtype": "float64"
+    },
+    {
+      "column": "property_value",
+      "missing_pct_overall": 10.1554,
+      "missing_pct_Status=0": 0.0018,
+      "missing_pct_Status=1": 41.202,
+      "n_unique": 385,
+      "dtype": "float64"
+    },
+    {
+      "column": "LTV",
+      "missing_pct_overall": 10.1554,
+      "missing_pct_Status=0": 0.0018,
+      "missing_pct_Status=1": 41.202,
+      "n_unique": 8484,
+      "dtype": "float64"
+    },
+    {
+      "column": "income",
+      "missing_pct_overall": 6.1546,
+      "missing_pct_Status=0": 7.0614,
+      "missing_pct_Status=1": 3.3816,
+      "n_unique": 1001,
+      "dtype": "float64"
+    },
+    {
+      "column": "loan_limit",
+      "missing_pct_overall": 2.2493,
+      "missing_pct_Status=0": 2.1985,
+      "missing_pct_Status=1": 2.4045,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "approv_in_adv",
+      "missing_pct_overall": 0.6107,
+      "missing_pct_Status=0": 0.5954,
+      "missing_pct_Status=1": 0.6578,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "age",
+      "missing_pct_overall": 0.1345,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.5459,
+      "n_unique": 7,
+      "dtype": "object"
+    },
+    {
+      "column": "submission_of_application",
+      "missing_pct_overall": 0.1345,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.5459,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "loan_purpose",
+      "missing_pct_overall": 0.0901,
+      "missing_pct_Status=0": 0.0884,
+      "missing_pct_Status=1": 0.0955,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "Neg_ammortization",
+      "missing_pct_overall": 0.0814,
+      "missing_pct_Status=0": 0.0794,
+      "missing_pct_Status=1": 0.0873,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "term",
+      "missing_pct_overall": 0.0276,
+      "missing_pct_Status=0": 0.0232,
+      "missing_pct_Status=1": 0.0409,
+      "n_unique": 26,
+      "dtype": "float64"
+    },
+    {
+      "column": "year",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 1,
+      "dtype": "int64"
+    },
+    {
+      "column": "ID",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 148670,
+      "dtype": "int64"
+    },
+    {
+      "column": "business_or_commercial",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "open_credit",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "lump_sum_payment",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "interest_only",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "loan_amount",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 211,
+      "dtype": "int64"
+    },
+    {
+      "column": "Gender",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "loan_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 3,
+      "dtype": "object"
+    },
+    {
+      "column": "Credit_Worthiness",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "occupancy_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 3,
+      "dtype": "object"
+    },
+    {
+      "column": "construction_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "Credit_Score",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 401,
+      "dtype": "int64"
+    },
+    {
+      "column": "credit_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "total_units",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "Secured_by",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "co-applicant_credit_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "Region",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "Security_Type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "Status",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "int64"
+    }
+  ],
+  "missingness_primary_cohort": [
+    {
+      "column": "Upfront_charges",
+      "missing_pct_overall": 18.3682,
+      "missing_pct_Status=0": 2.8171,
+      "missing_pct_Status=1": 100.0,
+      "n_unique": 58201,
+      "dtype": "float64"
+    },
+    {
+      "column": "rate_of_interest",
+      "missing_pct_overall": 16.0019,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 100.0,
+      "n_unique": 130,
+      "dtype": "float64"
+    },
+    {
+      "column": "Interest_rate_spread",
+      "missing_pct_overall": 16.0019,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 100.0,
+      "n_unique": 22516,
+      "dtype": "float64"
+    },
+    {
+      "column": "income",
+      "missing_pct_overall": 6.9602,
+      "missing_pct_Status=0": 7.0686,
+      "missing_pct_Status=1": 6.3912,
+      "n_unique": 959,
+      "dtype": "float64"
+    },
+    {
+      "column": "dtir1",
+      "missing_pct_overall": 6.6168,
+      "missing_pct_Status=0": 6.9722,
+      "missing_pct_Status=1": 4.7512,
+      "n_unique": 57,
+      "dtype": "float64"
+    },
+    {
+      "column": "loan_limit",
+      "missing_pct_overall": 2.2231,
+      "missing_pct_Status=0": 2.1985,
+      "missing_pct_Status=1": 2.3522,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "approv_in_adv",
+      "missing_pct_overall": 0.6081,
+      "missing_pct_Status=0": 0.5954,
+      "missing_pct_Status=1": 0.6747,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "Neg_ammortization",
+      "missing_pct_overall": 0.0847,
+      "missing_pct_Status=0": 0.0794,
+      "missing_pct_Status=1": 0.1125,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "loan_purpose",
+      "missing_pct_overall": 0.0817,
+      "missing_pct_Status=0": 0.0884,
+      "missing_pct_Status=1": 0.0469,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "term",
+      "missing_pct_overall": 0.0217,
+      "missing_pct_Status=0": 0.0232,
+      "missing_pct_Status=1": 0.0141,
+      "n_unique": 25,
+      "dtype": "float64"
+    },
+    {
+      "column": "LTV",
+      "missing_pct_overall": 0.015,
+      "missing_pct_Status=0": 0.0071,
+      "missing_pct_Status=1": 0.0562,
+      "n_unique": 8468,
+      "dtype": "float64"
+    },
+    {
+      "column": "property_value",
+      "missing_pct_overall": 0.0015,
+      "missing_pct_Status=0": 0.0018,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 385,
+      "dtype": "float64"
+    },
+    {
+      "column": "year",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 1,
+      "dtype": "int64"
+    },
+    {
+      "column": "ID",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 133372,
+      "dtype": "int64"
+    },
+    {
+      "column": "business_or_commercial",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "open_credit",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "Credit_Worthiness",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "loan_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 3,
+      "dtype": "object"
+    },
+    {
+      "column": "lump_sum_payment",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "interest_only",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "loan_amount",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 204,
+      "dtype": "int64"
+    },
+    {
+      "column": "Gender",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "Secured_by",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "total_units",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "occupancy_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 3,
+      "dtype": "object"
+    },
+    {
+      "column": "construction_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "Credit_Score",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 401,
+      "dtype": "int64"
+    },
+    {
+      "column": "credit_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 3,
+      "dtype": "object"
+    },
+    {
+      "column": "age",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 7,
+      "dtype": "object"
+    },
+    {
+      "column": "co-applicant_credit_type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "submission_of_application",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "Region",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 4,
+      "dtype": "object"
+    },
+    {
+      "column": "Security_Type",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "object"
+    },
+    {
+      "column": "Status",
+      "missing_pct_overall": 0.0,
+      "missing_pct_Status=0": 0.0,
+      "missing_pct_Status=1": 0.0,
+      "n_unique": 2,
+      "dtype": "int64"
+    }
+  ],
+  "single_field_rules_all_rows": [
+    {
+      "column": "Interest_rate_spread",
+      "missing_pct": 24.6445,
+      "missing_pct_defaults": 100.0,
+      "missing_pct_non_defaults": 0.0,
+      "rule_accuracy": 1.0,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": 0.246445,
+      "leakage_flag": true
+    },
+    {
+      "column": "rate_of_interest",
+      "missing_pct": 24.51,
+      "missing_pct_defaults": 99.4541,
+      "missing_pct_non_defaults": 0.0,
+      "rule_accuracy": 0.998655,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": 0.2451,
+      "leakage_flag": true
+    },
+    {
+      "column": "Upfront_charges",
+      "missing_pct": 26.6644,
+      "missing_pct_defaults": 99.5824,
+      "missing_pct_non_defaults": 2.8171,
+      "rule_accuracy": 0.977743,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": 0.224188,
+      "leakage_flag": true
+    },
+    {
+      "column": "property_value",
+      "missing_pct": 10.1554,
+      "missing_pct_defaults": 41.202,
+      "missing_pct_non_defaults": 0.0018,
+      "rule_accuracy": 0.855082,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": 0.101527,
+      "leakage_flag": true
+    },
+    {
+      "column": "LTV",
+      "missing_pct": 10.1554,
+      "missing_pct_defaults": 41.202,
+      "missing_pct_non_defaults": 0.0018,
+      "rule_accuracy": 0.855082,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": 0.101527,
+      "leakage_flag": true
+    },
+    {
+      "column": "dtir1",
+      "missing_pct": 16.2245,
+      "missing_pct_defaults": 44.5154,
+      "missing_pct_non_defaults": 6.9722,
+      "rule_accuracy": 0.810722,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": 0.057167,
+      "leakage_flag": true
+    },
+    {
+      "column": "age",
+      "missing_pct": 0.1345,
+      "missing_pct_defaults": 0.5459,
+      "missing_pct_non_defaults": 0.0,
+      "rule_accuracy": 0.7549,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": 0.001345,
+      "leakage_flag": false
+    },
+    {
+      "column": "submission_of_application",
+      "missing_pct": 0.1345,
+      "missing_pct_defaults": 0.5459,
+      "missing_pct_non_defaults": 0.0,
+      "rule_accuracy": 0.7549,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": 0.001345,
+      "leakage_flag": false
+    },
+    {
+      "column": "term",
+      "missing_pct": 0.0276,
+      "missing_pct_defaults": 0.0409,
+      "missing_pct_non_defaults": 0.0232,
+      "rule_accuracy": 0.753481,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": -7.4e-05,
+      "leakage_flag": false
+    },
+    {
+      "column": "Neg_ammortization",
+      "missing_pct": 0.0814,
+      "missing_pct_defaults": 0.0873,
+      "missing_pct_non_defaults": 0.0794,
+      "rule_accuracy": 0.753171,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": -0.000383,
+      "leakage_flag": false
+    },
+    {
+      "column": "loan_purpose",
+      "missing_pct": 0.0901,
+      "missing_pct_defaults": 0.0955,
+      "missing_pct_non_defaults": 0.0884,
+      "rule_accuracy": 0.753124,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": -0.00043,
+      "leakage_flag": false
+    },
+    {
+      "column": "approv_in_adv",
+      "missing_pct": 0.6107,
+      "missing_pct_defaults": 0.6578,
+      "missing_pct_non_defaults": 0.5954,
+      "rule_accuracy": 0.750689,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": -0.002865,
+      "leakage_flag": false
+    },
+    {
+      "column": "loan_limit",
+      "missing_pct": 2.2493,
+      "missing_pct_defaults": 2.4045,
+      "missing_pct_non_defaults": 2.1985,
+      "rule_accuracy": 0.742914,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": -0.010641,
+      "leakage_flag": false
+    },
+    {
+      "column": "income",
+      "missing_pct": 6.1546,
+      "missing_pct_defaults": 3.3816,
+      "missing_pct_non_defaults": 7.0614,
+      "rule_accuracy": 0.708677,
+      "majority_baseline_accuracy": 0.753555,
+      "lift_over_baseline": -0.044878,
+      "leakage_flag": false
+    }
+  ],
+  "single_field_rules_primary_cohort": [
+    {
+      "column": "rate_of_interest",
+      "missing_pct": 16.0019,
+      "missing_pct_defaults": 100.0,
+      "missing_pct_non_defaults": 0.0,
+      "rule_accuracy": 1.0,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": 0.160019,
+      "leakage_flag": true
+    },
+    {
+      "column": "Interest_rate_spread",
+      "missing_pct": 16.0019,
+      "missing_pct_defaults": 100.0,
+      "missing_pct_non_defaults": 0.0,
+      "rule_accuracy": 1.0,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": 0.160019,
+      "leakage_flag": true
+    },
+    {
+      "column": "Upfront_charges",
+      "missing_pct": 18.3682,
+      "missing_pct_defaults": 100.0,
+      "missing_pct_non_defaults": 2.8171,
+      "rule_accuracy": 0.976337,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": 0.136355,
+      "leakage_flag": true
+    },
+    {
+      "column": "LTV",
+      "missing_pct": 0.015,
+      "missing_pct_defaults": 0.0562,
+      "missing_pct_non_defaults": 0.0071,
+      "rule_accuracy": 0.840011,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": 3e-05,
+      "leakage_flag": false
+    },
+    {
+      "column": "property_value",
+      "missing_pct": 0.0015,
+      "missing_pct_defaults": 0.0,
+      "missing_pct_non_defaults": 0.0018,
+      "rule_accuracy": 0.839966,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": -1.5e-05,
+      "leakage_flag": false
+    },
+    {
+      "column": "term",
+      "missing_pct": 0.0217,
+      "missing_pct_defaults": 0.0141,
+      "missing_pct_non_defaults": 0.0232,
+      "rule_accuracy": 0.839809,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": -0.000172,
+      "leakage_flag": false
+    },
+    {
+      "column": "Neg_ammortization",
+      "missing_pct": 0.0847,
+      "missing_pct_defaults": 0.1125,
+      "missing_pct_non_defaults": 0.0794,
+      "rule_accuracy": 0.839494,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": -0.000487,
+      "leakage_flag": false
+    },
+    {
+      "column": "loan_purpose",
+      "missing_pct": 0.0817,
+      "missing_pct_defaults": 0.0469,
+      "missing_pct_non_defaults": 0.0884,
+      "rule_accuracy": 0.839314,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": -0.000667,
+      "leakage_flag": false
+    },
+    {
+      "column": "approv_in_adv",
+      "missing_pct": 0.6081,
+      "missing_pct_defaults": 0.6747,
+      "missing_pct_non_defaults": 0.5954,
+      "rule_accuracy": 0.83606,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": -0.003921,
+      "leakage_flag": false
+    },
+    {
+      "column": "loan_limit",
+      "missing_pct": 2.2231,
+      "missing_pct_defaults": 2.3522,
+      "missing_pct_non_defaults": 2.1985,
+      "rule_accuracy": 0.825278,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": -0.014703,
+      "leakage_flag": false
+    },
+    {
+      "column": "income",
+      "missing_pct": 6.9602,
+      "missing_pct_defaults": 6.3912,
+      "missing_pct_non_defaults": 7.0686,
+      "rule_accuracy": 0.790833,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": -0.049148,
+      "leakage_flag": false
+    },
+    {
+      "column": "dtir1",
+      "missing_pct": 6.6168,
+      "missing_pct_defaults": 4.7512,
+      "missing_pct_non_defaults": 6.9722,
+      "rule_accuracy": 0.789019,
+      "majority_baseline_accuracy": 0.839981,
+      "lift_over_baseline": -0.050963,
+      "leakage_flag": false
+    }
+  ],
+  "joint_patterns_all_rows": [
+    {
+      "pattern": "0000",
+      "columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ],
+      "n_rows": 101430,
+      "share_of_cohort": 0.682249,
+      "prevalence_in_pattern": 0.0,
+      "missing_columns": []
+    },
+    {
+      "pattern": "1110",
+      "columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ],
+      "n_rows": 20329,
+      "share_of_cohort": 0.136739,
+      "prevalence_in_pattern": 1.0,
+      "missing_columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges"
+      ]
+    },
+    {
+      "pattern": "1111",
+      "columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ],
+      "n_rows": 16110,
+      "share_of_cohort": 0.108361,
+      "prevalence_in_pattern": 1.0,
+      "missing_columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ]
+    },
+    {
+      "pattern": "0001",
+      "columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ],
+      "n_rows": 7445,
+      "share_of_cohort": 0.050077,
+      "prevalence_in_pattern": 0.0,
+      "missing_columns": [
+        "dtir1"
+      ]
+    },
+    {
+      "pattern": "0010",
+      "columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ],
+      "n_rows": 2790,
+      "share_of_cohort": 0.018766,
+      "prevalence_in_pattern": 0.0,
+      "missing_columns": [
+        "Upfront_charges"
+      ]
+    },
+    {
+      "pattern": "0011",
+      "columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ],
+      "n_rows": 366,
+      "share_of_cohort": 0.002462,
+      "prevalence_in_pattern": 0.0,
+      "missing_columns": [
+        "Upfront_charges",
+        "dtir1"
+      ]
+    },
+    {
+      "pattern": "1001",
+      "columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ],
+      "n_rows": 153,
+      "share_of_cohort": 0.001029,
+      "prevalence_in_pattern": 1.0,
+      "missing_columns": [
+        "Interest_rate_spread",
+        "dtir1"
+      ]
+    },
+    {
+      "pattern": "1011",
+      "columns": [
+        "Interest_rate_spread",
+        "rate_of_interest",
+        "Upfront_charges",
+        "dtir1"
+      ],
+      "n_rows": 47,
+      "share_of_cohort": 0.000316,
+      "prevalence_in_pattern": 1.0,
+      "missing_columns": [
+        "Interest_rate_spread",
+        "Upfront_charges",
+        "dtir1"
+      ]
+    }
+  ],
+  "joint_patterns_primary_cohort": [
+    {
+      "pattern": "0000",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 120434,
+      "share_of_cohort": 0.902993,
+      "prevalence_in_pattern": 0.160661,
+      "missing_columns": []
+    },
+    {
+      "pattern": "0011",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 8711,
+      "share_of_cohort": 0.065314,
+      "prevalence_in_pattern": 0.115142,
+      "missing_columns": [
+        "income",
+        "dtir1"
+      ]
+    },
+    {
+      "pattern": "1000",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 2877,
+      "share_of_cohort": 0.021571,
+      "prevalence_in_pattern": 0.169969,
+      "missing_columns": [
+        "loan_limit"
+      ]
+    },
+    {
+      "pattern": "0100",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 778,
+      "share_of_cohort": 0.005833,
+      "prevalence_in_pattern": 0.179949,
+      "missing_columns": [
+        "approv_in_adv"
+      ]
+    },
+    {
+      "pattern": "0010",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 451,
+      "share_of_cohort": 0.003382,
+      "prevalence_in_pattern": 0.762749,
+      "missing_columns": [
+        "income"
+      ]
+    },
+    {
+      "pattern": "1011",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 83,
+      "share_of_cohort": 0.000622,
+      "prevalence_in_pattern": 0.108434,
+      "missing_columns": [
+        "loan_limit",
+        "income",
+        "dtir1"
+      ]
+    },
+    {
+      "pattern": "0111",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 31,
+      "share_of_cohort": 0.000232,
+      "prevalence_in_pattern": 0.064516,
+      "missing_columns": [
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ]
+    },
+    {
+      "pattern": "1010",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 5,
+      "share_of_cohort": 3.7e-05,
+      "prevalence_in_pattern": 0.8,
+      "missing_columns": [
+        "loan_limit",
+        "income"
+      ]
+    },
+    {
+      "pattern": "0110",
+      "columns": [
+        "loan_limit",
+        "approv_in_adv",
+        "income",
+        "dtir1"
+      ],
+      "n_rows": 2,
+      "share_of_cohort": 1.5e-05,
+      "prevalence_in_pattern": 1.0,
+      "missing_columns": [
+        "approv_in_adv",
+        "income"
+      ]
+    }
+  ],
+  "ltv_duplicate_check": {
+    "n_rows_compared": 133572,
+    "correlation": 0.9999999999999998,
+    "max_abs_difference": 4.948452669850667e-08,
+    "share_within_tolerance": 1.0,
+    "verified_duplicate": true
+  },
+  "invalid_values": [
+    {
+      "column": "income",
+      "rule": "outside [1e-09, 100000000.0]",
+      "n_rows": 1260,
+      "share_of_file": 0.008475146297168225,
+      "share_of_defaults_among_invalid": 0.9936507936507937,
+      "observed_min": 0.0,
+      "observed_max": 578580.0,
+      "disposition": "mapped to missing, then train-fitted median imputation"
+    },
+    {
+      "column": "LTV",
+      "rule": "outside [1.0, 200.0]",
+      "n_rows": 18,
+      "share_of_file": 0.00012107351853097464,
+      "share_of_defaults_among_invalid": 0.6666666666666666,
+      "observed_min": 0.967478198,
+      "observed_max": 7831.25,
+      "disposition": "mapped to missing, then train-fitted median imputation"
+    },
+    {
+      "column": "rate_of_interest",
+      "rule": "== 0",
+      "n_rows": 1,
+      "share_of_file": 6.7263065850541465e-06,
+      "share_of_defaults_among_invalid": 0.0,
+      "observed_min": 0.0,
+      "observed_max": 8.0,
+      "disposition": "field is quarantined for task A; defect recorded for task B intake"
+    }
+  ],
+  "category_levels": [
+    {
+      "column": "loan_limit",
+      "n_levels": 3,
+      "n_missing": 3344,
+      "levels": {
+        "cf": 135348,
+        "ncf": 9978,
+        "nan": 3344
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "cf": 0.23970801193959276,
+        "ncf": 0.33213068751252756,
+        "nan": 0.26345693779904306
+      }
+    },
+    {
+      "column": "Gender",
+      "n_levels": 4,
+      "n_missing": 0,
+      "levels": {
+        "Male": 42346,
+        "Joint": 41399,
+        "Sex Not Available": 37659,
+        "Female": 27266
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "Female": 0.25115528497029266,
+        "Joint": 0.19162298606246528,
+        "Male": 0.2619137580881311,
+        "Sex Not Available": 0.2859077511351868
+      }
+    },
+    {
+      "column": "approv_in_adv",
+      "n_levels": 3,
+      "n_missing": 908,
+      "levels": {
+        "nopre": 124621,
+        "pre": 23141,
+        "nan": 908
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "nopre": 0.25327192046284336,
+        "pre": 0.20893651959725162,
+        "nan": 0.2654185022026432
+      }
+    },
+    {
+      "column": "loan_type",
+      "n_levels": 3,
+      "n_missing": 0,
+      "levels": {
+        "type1": 113173,
+        "type2": 20762,
+        "type3": 14735
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "type1": 0.2277486679685084,
+        "type2": 0.3454387823909065,
+        "type3": 0.2505598914149983
+      }
+    },
+    {
+      "column": "loan_purpose",
+      "n_levels": 5,
+      "n_missing": 134,
+      "levels": {
+        "p3": 55934,
+        "p4": 54799,
+        "p1": 34529,
+        "p2": 3274,
+        "nan": 134
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "p1": 0.25876799212256363,
+        "p2": 0.33078802687843617,
+        "p3": 0.2502234776701112,
+        "p4": 0.22974871804230004,
+        "nan": 0.26119402985074625
+      }
+    },
+    {
+      "column": "Credit_Worthiness",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "l1": 142344,
+        "l2": 6326
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "l1": 0.24327685044680492,
+        "l2": 0.31773632627252607
+      }
+    },
+    {
+      "column": "open_credit",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "nopc": 148114,
+        "opc": 556
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "nopc": 0.24670861633606547,
+        "opc": 0.17625899280575538
+      }
+    },
+    {
+      "column": "business_or_commercial",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "nob/c": 127908,
+        "b/c": 20762
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "b/c": 0.3454387823909065,
+        "nob/c": 0.23037652062419864
+      }
+    },
+    {
+      "column": "Neg_ammortization",
+      "n_levels": 3,
+      "n_missing": 121,
+      "levels": {
+        "not_neg": 133420,
+        "neg_amm": 15129,
+        "nan": 121
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "neg_amm": 0.44596470354947454,
+        "not_neg": 0.2238045270574127,
+        "nan": 0.2644628099173554
+      }
+    },
+    {
+      "column": "interest_only",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "not_int": 141560,
+        "int_only": 7110
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "int_only": 0.27313642756680734,
+        "not_int": 0.24510454930771405
+      }
+    },
+    {
+      "column": "lump_sum_payment",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "not_lpsm": 145286,
+        "lpsm": 3384
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "lpsm": 0.776595744680851,
+        "not_lpsm": 0.2340968847652217
+      }
+    },
+    {
+      "column": "construction_type",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "sb": 148637,
+        "mh": 33
+      },
+      "rare_levels_below_min_count": {
+        "mh": 33
+      },
+      "default_rate_by_level": {
+        "mh": 1.0,
+        "sb": 0.24627784468201053
+      }
+    },
+    {
+      "column": "occupancy_type",
+      "n_levels": 3,
+      "n_missing": 0,
+      "levels": {
+        "pr": 138201,
+        "ir": 7340,
+        "sr": 3129
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "ir": 0.29986376021798367,
+        "pr": 0.2430445510524526,
+        "sr": 0.2713326941514861
+      }
+    },
+    {
+      "column": "Secured_by",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "home": 148637,
+        "land": 33
+      },
+      "rare_levels_below_min_count": {
+        "land": 33
+      },
+      "default_rate_by_level": {
+        "home": 0.24627784468201053,
+        "land": 1.0
+      }
+    },
+    {
+      "column": "total_units",
+      "n_levels": 4,
+      "n_missing": 0,
+      "levels": {
+        "1U": 146480,
+        "2U": 1477,
+        "3U": 393,
+        "4U": 320
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "1U": 0.24496859639541235,
+        "2U": 0.34529451591062965,
+        "3U": 0.3842239185750636,
+        "4U": 0.296875
+      }
+    },
+    {
+      "column": "credit_type",
+      "n_levels": 4,
+      "n_missing": 0,
+      "levels": {
+        "CIB": 48152,
+        "CRIF": 43901,
+        "EXP": 41319,
+        "EQUI": 15298
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "CIB": 0.15804120285761755,
+        "CRIF": 0.16234254345003532,
+        "EQUI": 0.9999346319780363,
+        "EXP": 0.15985382027638617
+      }
+    },
+    {
+      "column": "co-applicant_credit_type",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "CIB": 74392,
+        "EXP": 74278
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "CIB": 0.1843343370254866,
+        "EXP": 0.30865128301785183
+      }
+    },
+    {
+      "column": "age",
+      "n_levels": 8,
+      "n_missing": 200,
+      "levels": {
+        "45-54": 34720,
+        "35-44": 32818,
+        "55-64": 32534,
+        "65-74": 20744,
+        "25-34": 19142,
+        ">74": 7175,
+        "<25": 1337,
+        "nan": 200
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "25-34": 0.22192038449482812,
+        "35-44": 0.2227131452251813,
+        "45-54": 0.24046658986175115,
+        "55-64": 0.2588676461547919,
+        "65-74": 0.26855958349402237,
+        "<25": 0.2894540014958863,
+        ">74": 0.30006968641114984,
+        "nan": 1.0
+      }
+    },
+    {
+      "column": "submission_of_application",
+      "n_levels": 3,
+      "n_missing": 200,
+      "levels": {
+        "to_inst": 95814,
+        "not_inst": 52656,
+        "nan": 200
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "not_inst": 0.17521270130659375,
+        "to_inst": 0.2840190368839627,
+        "nan": 1.0
+      }
+    },
+    {
+      "column": "Region",
+      "n_levels": 4,
+      "n_missing": 0,
+      "levels": {
+        "north": 74722,
+        "south": 64016,
+        "central": 8697,
+        "north_east": 1235
+      },
+      "rare_levels_below_min_count": {},
+      "default_rate_by_level": {
+        "central": 0.27538231574106015,
+        "north": 0.22511442413211638,
+        "north_east": 0.3044534412955466,
+        "south": 0.2662928017995501
+      }
+    },
+    {
+      "column": "Security_Type",
+      "n_levels": 2,
+      "n_missing": 0,
+      "levels": {
+        "direct": 148637,
+        "indirect": 33
+      },
+      "rare_levels_below_min_count": {
+        "indirect": 33
+      },
+      "default_rate_by_level": {
+        "direct": 0.24627784468201053,
+        "indirect": 1.0
+      }
+    }
+  ],
+  "leakage_verdict": {
+    "worst_rule_column": "Interest_rate_spread",
+    "worst_rule_accuracy": 1.0,
+    "majority_baseline_accuracy_all_rows": 0.753555,
+    "n_fields_flagged_as_leakage_channels": 6,
+    "leakage_fields": [
+      "Interest_rate_spread",
+      "rate_of_interest",
+      "Upfront_charges",
+      "property_value",
+      "LTV",
+      "dtir1"
+    ],
+    "primary_cohort_fields_flagged": [
+      "rate_of_interest",
+      "Interest_rate_spread",
+      "Upfront_charges"
+    ],
+    "conclusion": "Missingness in the pricing fields is outcome-dependent: 'missing => default' is 100.00% accurate for Interest_rate_spread on the full file. The pricing trio is quarantined for task A; within the primary cohort, no admissible field carries a single-field missingness rule materially better than the majority baseline, so the remaining missingness can be handled with train-fitted imputation."
+  },
+  "admissibility_summary": {
+    "n_columns": 34,
+    "counts_by_decision": {
+      "use": 24,
+      "exclude": 4,
+      "quarantine": 3,
+      "audit_only": 2,
+      "target": 1
+    },
+    "primary_features": [
+      "loan_limit",
+      "approv_in_adv",
+      "loan_type",
+      "loan_purpose",
+      "Credit_Worthiness",
+      "open_credit",
+      "business_or_commercial",
+      "loan_amount",
+      "term",
+      "Neg_ammortization",
+      "interest_only",
+      "lump_sum_payment",
+      "construction_type",
+      "occupancy_type",
+      "Secured_by",
+      "total_units",
+      "income",
+      "Credit_Score",
+      "co-applicant_credit_type",
+      "submission_of_application",
+      "LTV",
+      "Region",
+      "Security_Type",
+      "dtir1"
+    ],
+    "quarantined": [
+      "rate_of_interest",
+      "Interest_rate_spread",
+      "Upfront_charges"
+    ],
+    "excluded": [
+      "ID",
+      "year",
+      "property_value",
+      "credit_type"
+    ],
+    "audit_only": [
+      "Gender",
+      "age"
+    ]
+  },
+  "figures": [
+    "reports/figures/fig02_missingness.png"
+  ]
+}

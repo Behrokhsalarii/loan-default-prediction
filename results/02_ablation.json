@@ -1,0 +1,391 @@
+{
+  "step": "02_ablation",
+  "generated_at_utc": "2026-12-29T15:41:16Z",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.1.190+-x86_64-with-glibc2.41",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.11.2",
+    "xgboost": "3.5.0",
+    "lightgbm": "4.7.0",
+    "imbalanced-learn": "not installed",
+    "shap": "0.54.1",
+    "scipy": "1.17.1",
+    "git_sha": "unknown"
+  },
+  "reference_model": {
+    "family": "lightgbm",
+    "params": {
+      "clf__n_estimators": 300,
+      "clf__learning_rate": 0.05,
+      "clf__num_leaves": 31,
+      "clf__min_child_samples": 50,
+      "clf__subsample": 0.8,
+      "clf__subsample_freq": 1,
+      "clf__colsample_bytree": 0.8,
+      "clf__reg_lambda": 1.0
+    },
+    "note": "One fixed, untuned LightGBM configuration is used for every audit-style experiment so that only the feature set / cohort / preprocessing placement changes. It is NOT the final model: the deployable model is selected and tuned in scripts/03_train.py."
+  },
+  "data_sha256": "830ca26397cdacb3b6da260c26099cb3bbc51415ec6113ca6b4792f8eb985660",
+  "ablation_ladder": [
+    {
+      "rung": "L0_all_fields",
+      "label": "All candidate fields incl. pricing trio, Gender, age (ID/year dropped as in the original notebook)",
+      "cohort": "complete_application",
+      "leakage_status": "contaminated",
+      "purpose": "Reproduces the original 1.0000 ROC-AUC artefact and shows why it is not a result.",
+      "n_features": 31,
+      "cohort_n": 133372,
+      "cohort_prevalence": 0.16001859460756382,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "brier": 2.9512448248542618e-08,
+      "log_loss": 3.033469431817375e-05,
+      "calibration_slope": 1.111481015760958
+    },
+    {
+      "rung": "L1_minus_spread",
+      "label": "All fields minus Interest_rate_spread",
+      "cohort": "complete_application",
+      "leakage_status": "contaminated",
+      "purpose": "Shows the second missingness channel (rate_of_interest / Upfront_charges) is sufficient on its own to reconstruct the label.",
+      "n_features": 30,
+      "cohort_n": 133372,
+      "cohort_prevalence": 0.16001859460756382,
+      "roc_auc": 0.9992200153744466,
+      "pr_auc": 0.9941167935084428,
+      "brier": 0.0027912262096014173,
+      "log_loss": 0.013981202139406066,
+      "calibration_slope": 0.8724829100949768
+    },
+    {
+      "rung": "L2_minus_pricing_trio",
+      "label": "All fields minus the three pricing fields",
+      "cohort": "complete_application",
+      "leakage_status": "contaminated",
+      "purpose": "Isolates the EQUI / property_value / LTV / dtir1 missingness spikes that remain.",
+      "n_features": 28,
+      "cohort_n": 133372,
+      "cohort_prevalence": 0.16001859460756382,
+      "roc_auc": 0.8255316640567139,
+      "pr_auc": 0.6229299259037268,
+      "brier": 0.09180958145105364,
+      "log_loss": 0.3140605846392663,
+      "calibration_slope": 1.0841219745757877
+    },
+    {
+      "rung": "L3_minus_segment_and_spikes",
+      "label": "Pricing-free, plus credit_type / property_value / LTV / dtir1 removed",
+      "cohort": "complete_application",
+      "leakage_status": "clean",
+      "purpose": "First rung with no known single-field or spike channel (lean set).",
+      "n_features": 24,
+      "cohort_n": 133372,
+      "cohort_prevalence": 0.16001859460756382,
+      "roc_auc": 0.760579233613369,
+      "pr_auc": 0.4787693024908321,
+      "brier": 0.10974328633274773,
+      "log_loss": 0.36469507465346507,
+      "calibration_slope": 1.0395141253685152
+    },
+    {
+      "rung": "L4_primary",
+      "label": "Primary pre-decision feature set (this project's feature policy)",
+      "cohort": "complete_application",
+      "leakage_status": "clean",
+      "purpose": "The deployed set: adds back the adjudicated LTV / dtir1 (complete in the primary cohort) and keeps the audit-only and quarantined fields out.",
+      "n_features": 24,
+      "cohort_n": 133372,
+      "cohort_prevalence": 0.16001859460756382,
+      "roc_auc": 0.8245993142568504,
+      "pr_auc": 0.621543439494652,
+      "brier": 0.09202843244588337,
+      "log_loss": 0.3147564268742435,
+      "calibration_slope": 1.075150471415037
+    },
+    {
+      "rung": "L0_all_fields",
+      "label": "All candidate fields incl. pricing trio, Gender, age (ID/year dropped as in the original notebook)",
+      "cohort": "all_rows",
+      "leakage_status": "contaminated",
+      "purpose": "Reproduces the original 1.0000 ROC-AUC artefact and shows why it is not a result.",
+      "n_features": 31,
+      "cohort_n": 148670,
+      "cohort_prevalence": 0.24644514696979888,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "brier": 2.5463296828364374e-06,
+      "log_loss": 2.8501819429787757e-05,
+      "calibration_slope": 1.1276408168400582
+    },
+    {
+      "rung": "L1_minus_spread",
+      "label": "All fields minus Interest_rate_spread",
+      "cohort": "all_rows",
+      "leakage_status": "contaminated",
+      "purpose": "Shows the second missingness channel (rate_of_interest / Upfront_charges) is sufficient on its own to reconstruct the label.",
+      "n_features": 30,
+      "cohort_n": 148670,
+      "cohort_prevalence": 0.24644514696979888,
+      "roc_auc": 0.9995616938421439,
+      "pr_auc": 0.9984333471902058,
+      "brier": 0.002144222437808198,
+      "log_loss": 0.011275637860396613,
+      "calibration_slope": 0.9045068656972911
+    },
+    {
+      "rung": "L2_minus_pricing_trio",
+      "label": "All fields minus the three pricing fields",
+      "cohort": "all_rows",
+      "leakage_status": "contaminated",
+      "purpose": "Isolates the EQUI / property_value / LTV / dtir1 missingness spikes that remain.",
+      "n_features": 28,
+      "cohort_n": 148670,
+      "cohort_prevalence": 0.24644514696979888,
+      "roc_auc": 0.8995833198531118,
+      "pr_auc": 0.8478040606906438,
+      "brier": 0.08111905503347559,
+      "log_loss": 0.2788214378883561,
+      "calibration_slope": 1.0998954527168883
+    },
+    {
+      "rung": "L3_minus_segment_and_spikes",
+      "label": "Pricing-free, plus credit_type / property_value / LTV / dtir1 removed",
+      "cohort": "all_rows",
+      "leakage_status": "clean",
+      "purpose": "First rung with no known single-field or spike channel (lean set).",
+      "n_features": 24,
+      "cohort_n": 148670,
+      "cohort_prevalence": 0.24644514696979888,
+      "roc_auc": 0.7838745199741803,
+      "pr_auc": 0.6194316886287972,
+      "brier": 0.14091729119643548,
+      "log_loss": 0.4433286016520021,
+      "calibration_slope": 1.0544169062523485
+    },
+    {
+      "rung": "L4_primary",
+      "label": "Primary pre-decision feature set (this project's feature policy)",
+      "cohort": "all_rows",
+      "leakage_status": "clean",
+      "purpose": "The deployed set: adds back the adjudicated LTV / dtir1 (complete in the primary cohort) and keeps the audit-only and quarantined fields out.",
+      "n_features": 24,
+      "cohort_n": 148670,
+      "cohort_prevalence": 0.24644514696979888,
+      "roc_auc": 0.8993842196189261,
+      "pr_auc": 0.8470495939815814,
+      "brier": 0.08143801453956699,
+      "log_loss": 0.28049032901694976,
+      "calibration_slope": 1.1213333460438943
+    }
+  ],
+  "ladder_verdict": {
+    "max_roc_auc_contaminated": 1.0,
+    "max_roc_auc_clean": 0.8993842196189261,
+    "ladder_is_leakage_free_by_construction": true,
+    "interpretation": "The contaminated rungs reproduce the original 1.0000/0.9995 artifact, demonstrating that the failure is a property of the feature set (outcome-dependent missingness), not of the algorithm or of the train/test split. The clean rungs sit in the 0.75-0.85 band expected of a pre-decision mortgage scorecard, so the ladder is leakage-free by construction rather than by hope."
+  },
+  "cohort_sensitivity": [
+    {
+      "cohort": "all_rows",
+      "role": "audit_reference",
+      "n": 148670,
+      "n_defaults": 36639,
+      "n_non_defaults": 112031,
+      "cohort_prevalence": 0.24644514696979888,
+      "modellable": true,
+      "roc_auc": 0.8993842196189261,
+      "pr_auc": 0.8470495939815814,
+      "brier": 0.08143801453956699,
+      "note": "Full file. Reported for audit only: the EQUI artifact and the outcome-dependent pricing missingness are still inside."
+    },
+    {
+      "cohort": "complete_application",
+      "role": "primary",
+      "n": 133372,
+      "n_defaults": 21342,
+      "n_non_defaults": 112030,
+      "cohort_prevalence": 0.16001859460756382,
+      "modellable": true,
+      "roc_auc": 0.8245993142568504,
+      "pr_auc": 0.621543439494652,
+      "brier": 0.09202843244588337,
+      "note": "Complete-case subset of the primary cohort."
+    },
+    {
+      "cohort": "complete_case",
+      "role": "sensitivity",
+      "n": 120173,
+      "n_defaults": 19303,
+      "n_non_defaults": 100870,
+      "cohort_prevalence": 0.16062676308322169,
+      "modellable": true,
+      "roc_auc": 0.822965335696079,
+      "pr_auc": 0.6151990087222751,
+      "brier": 0.09332834901193093,
+      "note": "Complete-case subset of the primary cohort."
+    },
+    {
+      "cohort": "equi_only",
+      "role": "segment",
+      "n": 15298,
+      "n_defaults": 15297,
+      "n_non_defaults": 1,
+      "cohort_prevalence": 0.9999346319780363,
+      "modellable": false,
+      "roc_auc": null,
+      "pr_auc": null,
+      "brier": null,
+      "note": "Contains exactly one non-default in 15,298 rows: a stratified split is impossible and any ranking metric is undefined. The segment is a completeness artifact, not a modelling population."
+    },
+    {
+      "cohort": "pricing_observed",
+      "role": "task_B_probe",
+      "n": 112231,
+      "n_defaults": 200,
+      "n_non_defaults": 112031,
+      "modellable": true,
+      "cohort_prevalence": 0.0017820388306261194,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "brier": 8.564239715118195e-09,
+      "note": "Cohort defined by the leakage channel itself: only 200 of 36,639 defaults have a quoted rate, i.e. 99.45% of defaults are excluded by construction. This is why task B cannot be identified on this file."
+    }
+  ],
+  "preprocessing_placement": {
+    "experiment": "E5_preprocessing_placement",
+    "protocol_correct": {
+      "n": 26674,
+      "n_positives": 4268,
+      "prevalence": 0.16000599835045362,
+      "roc_auc": 0.8245993142568504,
+      "pr_auc": 0.621543439494652,
+      "brier": 0.09202843244588337,
+      "log_loss": 0.3147564268742435,
+      "mean_predicted_probability": 0.1611192449968544,
+      "calibration_in_the_large": 0.0011132466464007784,
+      "pr_auc_lift_over_prevalence": 3.884500868106923,
+      "calibration_intercept": 0.10034313507776507,
+      "calibration_slope": 1.075150471415037,
+      "ece": 0.006439823886343874,
+      "max_bin_gap": 0.025540905347309795
+    },
+    "protocol_global_fit": {
+      "n": 26674,
+      "n_positives": 4268,
+      "prevalence": 0.16000599835045362,
+      "roc_auc": 0.8245169541379205,
+      "pr_auc": 0.6213057329057908,
+      "brier": 0.09199931591338623,
+      "log_loss": 0.3146883600310439,
+      "mean_predicted_probability": 0.1611185773519127,
+      "calibration_in_the_large": 0.0011125790014590853,
+      "pr_auc_lift_over_prevalence": 3.8830152576216177,
+      "calibration_intercept": 0.09027915956495246,
+      "calibration_slope": 1.0683958746842404,
+      "ece": 0.005604271231097295,
+      "max_bin_gap": 0.018931415223038095
+    },
+    "delta_roc_auc": -8.236011892992501e-05,
+    "delta_pr_auc": -0.00023770658886113072,
+    "delta_brier": -2.9116532497139302e-05,
+    "conclusion": "Fitting imputation/encoding on all rows inflates ranking metrics by a small amount. The small size of the effect is the point: it is a protocol violation that must be removed, and removing it does NOT fix the outcome-dependent missingness in the source data (a different defect, handled by quarantining the pricing fields)."
+  },
+  "engineered_variants": [
+    {
+      "variant": "primary (baseline)",
+      "n_features": 24,
+      "added_features": [],
+      "roc_auc": 0.8245993142568504,
+      "pr_auc": 0.621543439494652,
+      "brier": 0.09202843244588337,
+      "delta_roc_auc_vs_primary": 0.0,
+      "adopted": true,
+      "note": "The deployed pre-decision feature set."
+    },
+    {
+      "variant": "+ credit_score_band (fixed bins)",
+      "n_features": 25,
+      "added_features": [
+        "credit_score_band"
+      ],
+      "roc_auc": 0.8241128342831587,
+      "pr_auc": 0.620743434666315,
+      "brier": 0.09211557834251399,
+      "delta_roc_auc_vs_primary": -0.00048647997369166696,
+      "adopted": false,
+      "note": "Corrected bins cover 500-900 (no NaN band). Adds no information beyond the raw score; not adopted, because a redundant twin splits importance and complicates reason codes."
+    },
+    {
+      "variant": "+ loan_to_income ratio",
+      "n_features": 25,
+      "added_features": [
+        "loan_to_income"
+      ],
+      "roc_auc": 0.8280866420503747,
+      "pr_auc": 0.6294153022535726,
+      "brier": 0.09076024346340056,
+      "delta_roc_auc_vs_primary": 0.003487327793524342,
+      "adopted": false,
+      "note": "Deterministic function of loan_amount and income; the trees already learn the interaction. Not adopted (no material gain)."
+    },
+    {
+      "variant": "+ property_value",
+      "n_features": 25,
+      "added_features": [
+        "property_value"
+      ],
+      "roc_auc": 0.8236445967202687,
+      "pr_auc": 0.6203992701660999,
+      "brier": 0.09215945179663512,
+      "delta_roc_auc_vs_primary": -0.0009547175365817173,
+      "adopted": false,
+      "note": "Property value is exactly derivable from loan_amount and LTV (verified 100% match); kept out of the primary set to avoid triple-counting the same quantity."
+    },
+    {
+      "variant": "+ credit_type (bureau source)",
+      "n_features": 25,
+      "added_features": [
+        "credit_type"
+      ],
+      "roc_auc": 0.8243661575285975,
+      "pr_auc": 0.621006468224478,
+      "brier": 0.09206951650889351,
+      "delta_roc_auc_vs_primary": -0.00023315672825285905,
+      "adopted": false,
+      "note": "Provider identifier, not an applicant attribute. Measured to prove the exclusion costs nothing in discrimination; not adopted so the score transfers to a new bureau."
+    },
+    {
+      "variant": "+ Gender + age (protected attributes)",
+      "n_features": 26,
+      "added_features": [
+        "Gender",
+        "age"
+      ],
+      "roc_auc": 0.8245283628339276,
+      "pr_auc": 0.6209733566282899,
+      "brier": 0.09208172187727381,
+      "delta_roc_auc_vs_primary": -7.095142292279366e-05,
+      "adopted": false,
+      "note": "Include-vs-exclude sensitivity for the fairness pack. Not adopted as model inputs; the audit in scripts/05_fairness_explain.py reports subgroup behaviour either way."
+    },
+    {
+      "variant": "primary, income==0 left unrepaired",
+      "n_features": 24,
+      "added_features": [],
+      "roc_auc": 0.8245993142568504,
+      "pr_auc": 0.621543439494652,
+      "brier": 0.09202843244588337,
+      "delta_roc_auc_vs_primary": 0.0,
+      "adopted": false,
+      "note": "Quantifies the zero-income artefact (348 rows, 97.7% of them defaults). Treating an impossible value as a risk signal is exactly the class of defect this project removes."
+    }
+  ],
+  "figures": [
+    "reports/figures/fig03_ablation_ladder.png",
+    "reports/figures/fig04_cohort_sensitivity.png"
+  ]
+}

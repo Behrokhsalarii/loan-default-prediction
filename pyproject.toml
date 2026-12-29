@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loan-default"
+version = "1.0.0"
+description = "Audit-ready credit-risk modelling on the Kaggle Loan Default dataset: frozen task, leakage-free features, calibrated decisions and a single deployable artifact."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Behrokh Salarii" }]
+keywords = ["credit-risk", "model-risk-management", "calibration", "leakage", "fairness",
+            "reproducibility"]
+classifiers = [
+    "Programming Language :: Python :: 3.13",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "License :: OSI Approved :: MIT License",
+]
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.6",
+    "xgboost>=3.0",
+    "lightgbm>=4.5",
+    "imbalanced-learn>=0.13",
+    "shap>=0.46",
+    "scipy>=1.14",
+    "matplotlib>=3.9",
+    "joblib>=1.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6", "jupyter>=1.0", "nbconvert>=7.16"]
+service = ["fastapi>=0.115", "uvicorn>=0.30"]
+
+[project.scripts]
+loan-default-score = "loan_default.artifacts:score_records"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    # Nothing is globally silenced in the pipeline; these are third-party noise only.
+    "ignore::FutureWarning:shap.*",
+    "ignore::UserWarning:shap.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
+ignore = ["E501", "B008"]

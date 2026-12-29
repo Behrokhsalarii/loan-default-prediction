@@ -1,0 +1,13 @@
+15:46:36 | INFO    | locked_test | Loaded artifact: xgboost, threshold=0.164029, ratio=5:1
+15:46:37 | INFO    | loan_default.data | Loaded data/raw/Loan_Default.csv | shape=(148670, 34) | SHA-256 verified | prevalence 0.2464
+15:46:37 | INFO    | loan_default.data | Repair log: 4 rules, 77268 row-level changes
+15:46:37 | INFO    | loan_default.data | cohort all_rows               n= 148670  defaults= 36639  prevalence=0.2464
+15:46:37 | INFO    | loan_default.data | cohort complete_application   n= 133372  defaults= 21342  prevalence=0.1600
+15:46:38 | INFO    | loan_default.data | cohort complete_case          n= 120173  defaults= 19303  prevalence=0.1606
+15:46:38 | INFO    | loan_default.data | cohort equi_only              n=  15298  defaults= 15297  prevalence=0.9999
+15:46:38 | INFO    | loan_default.protocol | Split: train=80023 (0.1600) | validation=26674 (0.1600) | test=26675 (0.1600) | seed=1729
+15:46:38 | INFO    | locked_test | START score locked test
+15:46:38 | INFO    | locked_test | DONE  score locked test (0.5s)
+15:46:57 | INFO    | locked_test | Locked test: n=26675, prevalence=0.1600 | ROC-AUC=0.8203 [0.8124, 0.8279] | PR-AUC=0.6243 [0.6118, 0.6371] | Brier=0.0914 | ECE=0.0072
+15:46:57 | INFO    | locked_test | At frozen threshold 0.1640: recall=0.664, precision=0.403, FPR=0.187, flag rate=0.264
+15:46:57 | INFO    | locked_test | Wrote /home/user/loan-default-prediction/results/04_locked_test.json

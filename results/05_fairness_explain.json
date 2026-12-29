@@ -1,0 +1,835 @@
+{
+  "step": "05_fairness_explain",
+  "generated_at_utc": "2026-12-29T15:47:41Z",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.1.190+-x86_64-with-glibc2.41",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.11.2",
+    "xgboost": "3.5.0",
+    "lightgbm": "4.7.0",
+    "imbalanced-learn": "not installed",
+    "shap": "0.54.1",
+    "scipy": "1.17.1",
+    "git_sha": "unknown"
+  },
+  "governance": {
+    "excluded_from_model": [
+      "Gender",
+      "age"
+    ],
+    "justification": "Gender and age are excluded from model inputs by default: they are protected attributes, and including them would require a written legal justification plus a demonstrated performance need that a proxy audit does not support. They are retained as audit dimensions, and an include-vs-exclude sensitivity is reported.",
+    "include_vs_exclude_validation": {
+      "rows": [
+        {
+          "policy": "excluded (deployed policy)",
+          "features": [
+            "loan_limit",
+            "approv_in_adv",
+            "loan_type",
+            "loan_purpose",
+            "Credit_Worthiness",
+            "open_credit",
+            "business_or_commercial",
+            "loan_amount",
+            "term",
+            "Neg_ammortization",
+            "interest_only",
+            "lump_sum_payment",
+            "construction_type",
+            "occupancy_type",
+            "Secured_by",
+            "total_units",
+            "income",
+            "Credit_Score",
+            "co-applicant_credit_type",
+            "submission_of_application",
+            "LTV",
+            "Region",
+            "Security_Type",
+            "dtir1"
+          ],
+          "validation_roc_auc": 0.8232814477829735,
+          "validation_pr_auc": 0.619706481931382,
+          "validation_brier": 0.09207676468977004,
+          "gender_fpr_gap": 0.18310646706996497,
+          "age_fpr_gap": 0.09191249964303053
+        },
+        {
+          "policy": "included (sensitivity only)",
+          "features": [
+            "loan_limit",
+            "approv_in_adv",
+            "loan_type",
+            "loan_purpose",
+            "Credit_Worthiness",
+            "open_credit",
+            "business_or_commercial",
+            "loan_amount",
+            "term",
+            "Neg_ammortization",
+            "interest_only",
+            "lump_sum_payment",
+            "construction_type",
+            "occupancy_type",
+            "Secured_by",
+            "total_units",
+            "income",
+            "Credit_Score",
+            "co-applicant_credit_type",
+            "submission_of_application",
+            "LTV",
+            "Region",
+            "Security_Type",
+            "dtir1",
+            "Gender",
+            "age"
+          ],
+          "validation_roc_auc": 0.8246860663577443,
+          "validation_pr_auc": 0.620476424058979,
+          "validation_brier": 0.09199772109575938,
+          "gender_fpr_gap": 0.17287451572188028,
+          "age_fpr_gap": 0.13115299212944645
+        }
+      ],
+      "delta_roc_auc_from_inclusion": 0.0014046185747708106,
+      "decision": "Gender and age stay excluded: inclusion changes ranking by +0.0014 ROC-AUC, i.e. no material performance need, while it adds a protected-attribute exposure that would require legal justification."
+    },
+    "legal_review": "This report is not legal advice. The fairness pack must be routed to legal/compliance before any use in a live decision, and worked-example testing (identical applications differing only in a protected attribute) is required before deployment."
+  },
+  "fairness_audit_test": {
+    "Gender": [
+      {
+        "dimension": "Gender",
+        "group": "Joint",
+        "n": 7602,
+        "n_positives": 891,
+        "prevalence": 0.11720599842146803,
+        "mean_predicted": 0.11569408872425732,
+        "calibration_in_the_large": -0.0015119096972107116,
+        "roc_auc": 0.8308826271623668,
+        "pr_auc": 0.5912460386071743,
+        "flag_rate": 0.15535385424888187,
+        "tpr": 0.5869809203142536,
+        "fpr": 0.09804798092683653,
+        "precision": 0.4428450465707028,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 1.0,
+        "tpr_ratio_to_reference": 1.0
+      },
+      {
+        "dimension": "Gender",
+        "group": "Male",
+        "n": 7505,
+        "n_positives": 1304,
+        "prevalence": 0.1737508327781479,
+        "mean_predicted": 0.16588781447175252,
+        "calibration_in_the_large": -0.00786301830639538,
+        "roc_auc": 0.811326814495584,
+        "pr_auc": 0.628714353970476,
+        "flag_rate": 0.27288474350433045,
+        "tpr": 0.6602760736196319,
+        "fpr": 0.19142073859054992,
+        "precision": 0.42041015625,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 1.756536680880542,
+        "tpr_ratio_to_reference": 1.1248680336426233
+      },
+      {
+        "dimension": "Gender",
+        "group": "Sex Not Available",
+        "n": 6668,
+        "n_positives": 1280,
+        "prevalence": 0.19196160767846432,
+        "mean_predicted": 0.19606332656598902,
+        "calibration_in_the_large": 0.004101718887524697,
+        "roc_auc": 0.8020006843912397,
+        "pr_auc": 0.6347122692877794,
+        "flag_rate": 0.35407918416316736,
+        "tpr": 0.69921875,
+        "fpr": 0.2720861172976986,
+        "precision": 0.3790766624311732,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 2.279178626594749,
+        "tpr_ratio_to_reference": 1.191212057839388
+      },
+      {
+        "dimension": "Gender",
+        "group": "Female",
+        "n": 4900,
+        "n_positives": 794,
+        "prevalence": 0.1620408163265306,
+        "mean_predicted": 0.17030962187065077,
+        "calibration_in_the_large": 0.008268805544120156,
+        "roc_auc": 0.8222236672756341,
+        "pr_auc": 0.6380087193329342,
+        "flag_rate": 0.2940816326530612,
+        "tpr": 0.698992443324937,
+        "fpr": 0.21578178275694107,
+        "precision": 0.3851492019430951,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 1.8929793153501873,
+        "tpr_ratio_to_reference": 1.1908265143451604
+      }
+    ],
+    "age": [
+      {
+        "dimension": "age",
+        "group": "45-54",
+        "n": 6363,
+        "n_positives": 994,
+        "prevalence": 0.1562156215621562,
+        "mean_predicted": 0.15353901217854504,
+        "calibration_in_the_large": -0.002676609383611167,
+        "roc_auc": 0.8119438366087754,
+        "pr_auc": 0.6009171027307676,
+        "flag_rate": 0.24783906962124783,
+        "tpr": 0.6388329979879276,
+        "fpr": 0.1754516669770907,
+        "precision": 0.40266328471781865,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 1.0,
+        "tpr_ratio_to_reference": 1.0
+      },
+      {
+        "dimension": "age",
+        "group": "35-44",
+        "n": 5882,
+        "n_positives": 849,
+        "prevalence": 0.14433866031961917,
+        "mean_predicted": 0.1447288006908599,
+        "calibration_in_the_large": 0.0003901403712407159,
+        "roc_auc": 0.8320437292901012,
+        "pr_auc": 0.6399301907616399,
+        "flag_rate": 0.2366541992519551,
+        "tpr": 0.6631330977620731,
+        "fpr": 0.16471289489370156,
+        "precision": 0.40445402298850575,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 0.9548704310971404,
+        "tpr_ratio_to_reference": 1.0380382664181111
+      },
+      {
+        "dimension": "age",
+        "group": "55-64",
+        "n": 5778,
+        "n_positives": 1012,
+        "prevalence": 0.17514710972654898,
+        "mean_predicted": 0.16817055279964452,
+        "calibration_in_the_large": -0.006976556926904465,
+        "roc_auc": 0.8191826077004606,
+        "pr_auc": 0.6454916425862973,
+        "flag_rate": 0.27379716164762896,
+        "tpr": 0.6818181818181818,
+        "fpr": 0.18715904322282836,
+        "precision": 0.4361567635903919,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 1.1047376915433502,
+        "tpr_ratio_to_reference": 1.0672870436649964
+      },
+      {
+        "dimension": "age",
+        "group": "65-74",
+        "n": 3683,
+        "n_positives": 659,
+        "prevalence": 0.1789302199294054,
+        "mean_predicted": 0.17824302055093377,
+        "calibration_in_the_large": -0.0006871993784716146,
+        "roc_auc": 0.7897246910903968,
+        "pr_auc": 0.593531607163501,
+        "flag_rate": 0.3008417051316861,
+        "tpr": 0.6418816388467374,
+        "fpr": 0.226521164021164,
+        "precision": 0.38176895306859204,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 1.213859080375979,
+        "tpr_ratio_to_reference": 1.0047722031711133
+      },
+      {
+        "dimension": "age",
+        "group": "25-34",
+        "n": 3484,
+        "n_positives": 476,
+        "prevalence": 0.13662456946039037,
+        "mean_predicted": 0.14649546187158233,
+        "calibration_in_the_large": 0.009870892411191962,
+        "roc_auc": 0.8504066187645272,
+        "pr_auc": 0.6367656571268664,
+        "flag_rate": 0.24167623421354764,
+        "tpr": 0.6890756302521008,
+        "fpr": 0.17087765957446807,
+        "precision": 0.38954869358669836,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 0.9751337211799643,
+        "tpr_ratio_to_reference": 1.0786475220009264
+      },
+      {
+        "dimension": "age",
+        "group": ">74",
+        "n": 1263,
+        "n_positives": 238,
+        "prevalence": 0.18844022169437846,
+        "mean_predicted": 0.1993459558795757,
+        "calibration_in_the_large": 0.010905734185197247,
+        "roc_auc": 0.7870793195326911,
+        "pr_auc": 0.6166499235699099,
+        "flag_rate": 0.3452098178939034,
+        "tpr": 0.6638655462184874,
+        "fpr": 0.27121951219512197,
+        "precision": 0.3623853211009174,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 1.3928789291432515,
+        "tpr_ratio_to_reference": 1.0391848077813801
+      },
+      {
+        "dimension": "age",
+        "group": "<25",
+        "n": 222,
+        "n_positives": 41,
+        "prevalence": 0.18468468468468469,
+        "mean_predicted": 0.21520607406693,
+        "calibration_in_the_large": 0.0305213893822453,
+        "roc_auc": 0.9006872389165881,
+        "pr_auc": 0.7829832314215077,
+        "flag_rate": 0.42342342342342343,
+        "tpr": 0.9024390243902439,
+        "fpr": 0.3149171270718232,
+        "precision": 0.39361702127659576,
+        "below_min_group_size": false,
+        "disparate_impact_flag_rate": null,
+        "flag_rate_ratio_to_reference": 1.708461156146635,
+        "tpr_ratio_to_reference": 1.4126368350297676
+      }
+    ]
+  },
+  "fairness_gaps_test": {
+    "fpr": {
+      "Gender": {
+        "metric": "fpr",
+        "min_group": "Joint",
+        "min_value": 0.09804798092683653,
+        "max_group": "Sex Not Available",
+        "max_value": 0.2720861172976986,
+        "gap": 0.17403813637086207,
+        "ratio": 2.775030293594005
+      },
+      "age": {
+        "metric": "fpr",
+        "min_group": "35-44",
+        "min_value": 0.16471289489370156,
+        "max_group": "<25",
+        "max_value": 0.3149171270718232,
+        "gap": 0.15020423217812162,
+        "ratio": 1.9119154409559544
+      }
+    },
+    "tpr": {
+      "Gender": {
+        "metric": "tpr",
+        "min_group": "Joint",
+        "min_value": 0.5869809203142536,
+        "max_group": "Sex Not Available",
+        "max_value": 0.69921875,
+        "gap": 0.11223782968574636,
+        "ratio": 1.191212057839388
+      },
+      "age": {
+        "metric": "tpr",
+        "min_group": "45-54",
+        "min_value": 0.6388329979879276,
+        "max_group": "<25",
+        "max_value": 0.9024390243902439,
+        "gap": 0.26360602640231634,
+        "ratio": 1.4126368350297676
+      }
+    }
+  },
+  "consistency_with_locked_test_max_abs_flag_rate_delta": 0.0,
+  "proxy_review": [
+    {
+      "protected_expression": "Gender == 'Female'",
+      "proxy_auc_on_validation": 0.8132333516096768,
+      "target_base_rate_validation": 0.18017545175076854,
+      "n_train": 80023,
+      "n_eval": 26674,
+      "interpretation": "Features carry material information about the protected attribute (proxy risk: high)."
+    },
+    {
+      "protected_expression": "age in ('<25','25-34')",
+      "proxy_auc_on_validation": 0.7863120324707469,
+      "target_base_rate_validation": 0.13627502436829872,
+      "n_train": 80023,
+      "n_eval": 26674,
+      "interpretation": "Features carry material information about the protected attribute (proxy risk: high)."
+    },
+    {
+      "protected_expression": "Gender == 'Sex Not Available'",
+      "proxy_auc_on_validation": 0.9326441558985912,
+      "target_base_rate_validation": 0.25163080152957934,
+      "n_train": 80023,
+      "n_eval": 26674,
+      "interpretation": "Features carry material information about the protected attribute (proxy risk: high)."
+    },
+    {
+      "protected_expression": "age in ('65-74','>74')",
+      "proxy_auc_on_validation": 0.7864433047202756,
+      "target_base_rate_validation": 0.1869610857014321,
+      "n_train": 80023,
+      "n_eval": 26674,
+      "interpretation": "Features carry material information about the protected attribute (proxy risk: high)."
+    }
+  ],
+  "remediation_log": [
+    {
+      "option": "Exclude Gender and age from model inputs",
+      "decision": "ADOPTED",
+      "rationale": "Removes direct use of protected attributes and the need for a legal justification for their inclusion."
+    },
+    {
+      "option": "Subgroup-specific thresholds (equalised odds style)",
+      "decision": "CONSIDERED, NOT ADOPTED",
+      "rationale": "Would change flag rates by group and may itself constitute differential treatment; needs legal sign-off before any use."
+    },
+    {
+      "option": "Feature removal based on disparity evidence",
+      "decision": "NOT TRIGGERED",
+      "rationale": "No retained feature produced both a large disparity signal and was replaceable; removing Region or product flags would materially degrade ranking for all groups."
+    },
+    {
+      "option": "Proxy monitoring in production",
+      "decision": "ADOPTED (monitoring plan)",
+      "rationale": "Re-run the proxy review each vintage. Largest observed subgroup false-positive-rate gap (Gender): 0.1740 - tracked as a tolerance metric with a review trigger."
+    },
+    {
+      "option": "Worked-example (matched-pair) testing",
+      "decision": "REQUIRED BEFORE DEPLOYMENT",
+      "rationale": "Identical applications differing only in a protected attribute must receive the same score; this is a pre-deployment acceptance test, not something a retrospective audit can substitute for."
+    }
+  ],
+  "explainability": {
+    "method": {
+      "permutation": "Grouped permutation on the transformed validation matrix: every dummy of a source feature is permuted jointly, 5 repeats, two estimator-independent seeds to expose ranking instability.",
+      "shap": "TreeSHAP on a 3,000-row validation sample, aggregated to source features by summing the absolute contributions of their encoded columns.",
+      "why_validation_not_test": "Explanations must not be computed on the test split, and the leakage-contaminated model of the original notebook must not be explained at all."
+    },
+    "baseline_validation_roc_auc": 0.8232814477829735,
+    "permutation_importance": [
+      {
+        "feature": "LTV",
+        "n_columns_in_group": 1,
+        "importance_mean_auc_drop": 0.08540379589380638,
+        "importance_std_auc_drop": 0.0017146743872890548,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 1,
+        "importance_mean_auc_drop_seed2": 0.08606379261780617,
+        "importance_std_auc_drop_seed2": 0.001985730626851117,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "income",
+        "n_columns_in_group": 1,
+        "importance_mean_auc_drop": 0.08373280988716295,
+        "importance_std_auc_drop": 0.0012855011294904248,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 1,
+        "importance_mean_auc_drop_seed2": 0.0838733731785091,
+        "importance_std_auc_drop_seed2": 0.002190583838621091,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "dtir1",
+        "n_columns_in_group": 1,
+        "importance_mean_auc_drop": 0.06867601235811704,
+        "importance_std_auc_drop": 0.0023410035188934264,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 1,
+        "importance_mean_auc_drop_seed2": 0.06983099590658912,
+        "importance_std_auc_drop_seed2": 0.0018380951201725202,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "loan_amount",
+        "n_columns_in_group": 1,
+        "importance_mean_auc_drop": 0.04106736643627307,
+        "importance_std_auc_drop": 0.0010276358308321362,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 1,
+        "importance_mean_auc_drop_seed2": 0.04117600211015904,
+        "importance_std_auc_drop_seed2": 0.001931011596854594,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "loan_purpose",
+        "n_columns_in_group": 5,
+        "importance_mean_auc_drop": 0.03925839481341224,
+        "importance_std_auc_drop": 0.0009356832965475247,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 5,
+        "importance_mean_auc_drop_seed2": 0.03977550572417465,
+        "importance_std_auc_drop_seed2": 0.002293090339958355,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "submission_of_application",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.029967018934294366,
+        "importance_std_auc_drop": 0.0006987014801964419,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.030696620206747748,
+        "importance_std_auc_drop_seed2": 0.001986719990401154,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "Neg_ammortization",
+        "n_columns_in_group": 3,
+        "importance_mean_auc_drop": 0.027932383095269797,
+        "importance_std_auc_drop": 0.0007521238179549654,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 3,
+        "importance_mean_auc_drop_seed2": 0.028994202249180014,
+        "importance_std_auc_drop_seed2": 0.0005883000179930986,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "loan_type",
+        "n_columns_in_group": 3,
+        "importance_mean_auc_drop": 0.027036655105018115,
+        "importance_std_auc_drop": 0.0006153854988333203,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 3,
+        "importance_mean_auc_drop_seed2": 0.02735462205071091,
+        "importance_std_auc_drop_seed2": 0.00048809808450873374,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "lump_sum_payment",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.016344990936204118,
+        "importance_std_auc_drop": 0.0007780396876529022,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.016696859799821006,
+        "importance_std_auc_drop_seed2": 0.0004142952380936524,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "occupancy_type",
+        "n_columns_in_group": 3,
+        "importance_mean_auc_drop": 0.01357641517397139,
+        "importance_std_auc_drop": 0.0006299450058536565,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 3,
+        "importance_mean_auc_drop_seed2": 0.012131256514250354,
+        "importance_std_auc_drop_seed2": 0.0007217181146704062,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "approv_in_adv",
+        "n_columns_in_group": 3,
+        "importance_mean_auc_drop": 0.010509111438469465,
+        "importance_std_auc_drop": 0.0007456260918453509,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 3,
+        "importance_mean_auc_drop_seed2": 0.01066812732832556,
+        "importance_std_auc_drop_seed2": 0.0007298276707910078,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "loan_limit",
+        "n_columns_in_group": 3,
+        "importance_mean_auc_drop": 0.006725103171839208,
+        "importance_std_auc_drop": 0.0006446004118291669,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 3,
+        "importance_mean_auc_drop_seed2": 0.00716607175528119,
+        "importance_std_auc_drop_seed2": 0.0005086926091101082,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "interest_only",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.00427829551111838,
+        "importance_std_auc_drop": 0.0003622120253028336,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.004603425570252862,
+        "importance_std_auc_drop_seed2": 0.0005842887271272788,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "co-applicant_credit_type",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.004184204617503929,
+        "importance_std_auc_drop": 0.0007948701453235846,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.004037462225817934,
+        "importance_std_auc_drop_seed2": 0.0002859290629569996,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "Credit_Worthiness",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.0037835774341138163,
+        "importance_std_auc_drop": 0.00011290094359863477,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.00416911920516676,
+        "importance_std_auc_drop_seed2": 0.0002175322445774353,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "term",
+        "n_columns_in_group": 1,
+        "importance_mean_auc_drop": 0.0020547490250009347,
+        "importance_std_auc_drop": 0.0003638413850558648,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 1,
+        "importance_mean_auc_drop_seed2": 0.0016786364209412596,
+        "importance_std_auc_drop_seed2": 0.0005194512761663078,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "total_units",
+        "n_columns_in_group": 4,
+        "importance_mean_auc_drop": 0.0019003792246369943,
+        "importance_std_auc_drop": 0.00028184835439584244,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 4,
+        "importance_mean_auc_drop_seed2": 0.0019143917385229913,
+        "importance_std_auc_drop_seed2": 0.00028891703026312114,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "business_or_commercial",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.0016559978453354774,
+        "importance_std_auc_drop": 0.00012515282335818728,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.0016082967383636237,
+        "importance_std_auc_drop_seed2": 0.0002654182465253762,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "Region",
+        "n_columns_in_group": 4,
+        "importance_mean_auc_drop": 0.000925327857270819,
+        "importance_std_auc_drop": 0.0005776697077844469,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 4,
+        "importance_mean_auc_drop_seed2": 0.0009611371502193933,
+        "importance_std_auc_drop_seed2": 0.00032277813212163234,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "construction_type",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.0006503082209285971,
+        "importance_std_auc_drop": 0.00011698549352154867,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.0007955719786865822,
+        "importance_std_auc_drop_seed2": 2.666477197481219e-05,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "open_credit",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.0002596288766874677,
+        "importance_std_auc_drop": 0.00010259534685910738,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.0002879822573966795,
+        "importance_std_auc_drop_seed2": 4.638699018798047e-05,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "Credit_Score",
+        "n_columns_in_group": 1,
+        "importance_mean_auc_drop": 0.0002323630343693317,
+        "importance_std_auc_drop": 0.000686052976356105,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 1,
+        "importance_mean_auc_drop_seed2": 3.147587074390223e-05,
+        "importance_std_auc_drop_seed2": 0.0003873270497747884,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "Secured_by",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 9.829673914829584e-08,
+        "importance_std_auc_drop": 8.459750141305975e-06,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": -7.1777533815930996e-06,
+        "importance_std_auc_drop_seed2": 1.2336900913471383e-05,
+        "n_repeats_seed2": 5
+      },
+      {
+        "feature": "Security_Type",
+        "n_columns_in_group": 2,
+        "importance_mean_auc_drop": 0.0,
+        "importance_std_auc_drop": 0.0,
+        "n_repeats": 5,
+        "n_columns_in_group_seed2": 2,
+        "importance_mean_auc_drop_seed2": 0.0,
+        "importance_std_auc_drop_seed2": 0.0,
+        "n_repeats_seed2": 5
+      }
+    ],
+    "permutation_rank_stability_spearman_two_seeds": 0.997391304347826,
+    "shap_top_features": [
+      {
+        "feature": "LTV",
+        "mean_abs_shap": 0.47928255796432495
+      },
+      {
+        "feature": "income",
+        "mean_abs_shap": 0.4357472360134125
+      },
+      {
+        "feature": "dtir1",
+        "mean_abs_shap": 0.34590235352516174
+      },
+      {
+        "feature": "submission_of_application",
+        "mean_abs_shap": 0.3317398726940155
+      },
+      {
+        "feature": "loan_amount",
+        "mean_abs_shap": 0.2728531062602997
+      },
+      {
+        "feature": "loan_purpose",
+        "mean_abs_shap": 0.220999613404274
+      },
+      {
+        "feature": "Neg_ammortization",
+        "mean_abs_shap": 0.20495370030403137
+      },
+      {
+        "feature": "loan_type",
+        "mean_abs_shap": 0.2037172019481659
+      },
+      {
+        "feature": "co-applicant_credit_type",
+        "mean_abs_shap": 0.11771892011165619
+      },
+      {
+        "feature": "lump_sum_payment",
+        "mean_abs_shap": 0.09532344341278076
+      },
+      {
+        "feature": "Region",
+        "mean_abs_shap": 0.08988824486732483
+      },
+      {
+        "feature": "occupancy_type",
+        "mean_abs_shap": 0.07944000512361526
+      },
+      {
+        "feature": "Credit_Score",
+        "mean_abs_shap": 0.06572038680315018
+      },
+      {
+        "feature": "loan_limit",
+        "mean_abs_shap": 0.0650990679860115
+      },
+      {
+        "feature": "approv_in_adv",
+        "mean_abs_shap": 0.06487169116735458
+      }
+    ],
+    "shap_directions": [
+      {
+        "feature": "LTV",
+        "mean_abs_shap": 0.47928255796432495,
+        "spearman_rho_shap_vs_value": 0.7968137019534441,
+        "p_value": 0.0,
+        "association_direction": "higher values associated with higher predicted risk"
+      },
+      {
+        "feature": "income",
+        "mean_abs_shap": 0.4357472360134125,
+        "spearman_rho_shap_vs_value": -0.9037784608143364,
+        "p_value": 0.0,
+        "association_direction": "higher values associated with lower predicted risk"
+      },
+      {
+        "feature": "dtir1",
+        "mean_abs_shap": 0.34590235352516174,
+        "spearman_rho_shap_vs_value": 0.17612220700039685,
+        "p_value": 2.510840770722224e-22,
+        "association_direction": "higher values associated with higher predicted risk"
+      },
+      {
+        "feature": "submission_of_application",
+        "mean_abs_shap": 0.3317398726940155,
+        "spearman_rho_shap_vs_value": null,
+        "p_value": null,
+        "association_direction": "not monotone (constant or mixed proxy)"
+      },
+      {
+        "feature": "loan_amount",
+        "mean_abs_shap": 0.2728531062602997,
+        "spearman_rho_shap_vs_value": 0.931302247889586,
+        "p_value": 0.0,
+        "association_direction": "higher values associated with higher predicted risk"
+      },
+      {
+        "feature": "loan_purpose",
+        "mean_abs_shap": 0.220999613404274,
+        "spearman_rho_shap_vs_value": null,
+        "p_value": null,
+        "association_direction": "not monotone (constant or mixed proxy)"
+      },
+      {
+        "feature": "Neg_ammortization",
+        "mean_abs_shap": 0.20495370030403137,
+        "spearman_rho_shap_vs_value": null,
+        "p_value": null,
+        "association_direction": "not monotone (constant or mixed proxy)"
+      },
+      {
+        "feature": "loan_type",
+        "mean_abs_shap": 0.2037172019481659,
+        "spearman_rho_shap_vs_value": null,
+        "p_value": null,
+        "association_direction": "not monotone (constant or mixed proxy)"
+      }
+    ],
+    "shap_sample_rows": 3000,
+    "top_features_by_permutation": [
+      "LTV",
+      "income",
+      "dtir1",
+      "loan_amount",
+      "loan_purpose",
+      "submission_of_application",
+      "Neg_ammortization",
+      "loan_type"
+    ],
+    "claim_reconciliation": "The top ranked features below are the only ones this project may name as 'most influential'. Any claim that names a different feature set is unsupported by the regenerated evidence.",
+    "non_causal_disclaimer": "All explainability statements in this project are associational. Permutation importance and SHAP quantify how the fitted score uses each input within this dataset; they do not identify causal effects, they do not justify policy interventions, and they are not adverse-action reason codes. A validated reason-code procedure (e.g. reason codes derived from monotone constrained contributions with documented grouping and human review) would be required before any adverse-action communication."
+  },
+  "figures": [
+    "reports/figures/fig10_permutation_importance.png",
+    "reports/figures/fig11_shap.png",
+    "reports/figures/fig12_fairness.png"
+  ],
+  "data_sha256": "830ca26397cdacb3b6da260c26099cb3bbc51415ec6113ca6b4792f8eb985660"
+}

@@ -1,0 +1,19 @@
+{
+  "generated_at_utc": "2026-12-29T15:47:44Z",
+  "report": "reports/model_report.md",
+  "readme_block": "reports/README_RESULTS.md",
+  "model_card": "artifacts/model_card.json",
+  "figures": [
+    "reports/figures/fig02_missingness.png",
+    "reports/figures/fig03_ablation_ladder.png",
+    "reports/figures/fig04_cohort_sensitivity.png",
+    "reports/figures/fig05_model_comparison.png",
+    "reports/figures/fig06_calibration.png",
+    "reports/figures/fig07_threshold_cost.png",
+    "reports/figures/fig08_locked_test.png",
+    "reports/figures/fig09_test_diagnostics.png",
+    "reports/figures/fig10_permutation_importance.png",
+    "reports/figures/fig11_shap.png",
+    "reports/figures/fig12_fairness.png"
+  ]
+}
